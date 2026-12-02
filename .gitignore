@@ -1,0 +1,10 @@
+.DS_Store
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+Packages/TalkeyKit/Package.resolved.bak
+# Spike recordings stay local (personal voice data)
+recordings/
+spike-results/
