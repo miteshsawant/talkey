@@ -21,6 +21,7 @@ let package = Package(
             dependencies: [
                 .product(name: "FluidAudio", package: "FluidAudio"),
                 .product(name: "Qwen3ASR", package: "speech-swift"),
+                .product(name: "AudioCommon", package: "speech-swift"),
             ],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),

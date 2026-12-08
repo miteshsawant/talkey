@@ -15,7 +15,7 @@ public enum ModifierKey: String, CaseIterable, Sendable, Codable {
     }
 
     /// Virtual key code reported in flagsChanged events.
-    var keyCode: Int64 {
+    public var keyCode: Int64 {
         switch self {
         case .rightOption: 61
         case .rightCommand: 54
@@ -51,8 +51,18 @@ public enum Hotkey: Sendable, Codable, Hashable {
     public var displayName: String {
         switch self {
         case .modifier(let key): key.displayName
-        case .combo(49, CGEventFlags.maskAlternate.rawValue): "Option-Space (⌥ Space)"
-        case .combo(let code, let mods): "Key \(code) + modifiers \(String(mods, radix: 16))"
+        case .combo(let code, let mods): KeyNames.symbols(for: mods) + " " + KeyNames.name(for: code)
+        }
+    }
+
+    /// Compact label for a keycap, e.g. "Right ⌥" or "⌥ Space".
+    public var shortName: String {
+        switch self {
+        case .modifier(.rightOption): "Right ⌥"
+        case .modifier(.rightCommand): "Right ⌘"
+        case .modifier(.rightControl): "Right ⌃"
+        case .modifier(.fn): "fn"
+        case .combo: displayName
         }
     }
 

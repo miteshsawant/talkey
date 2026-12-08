@@ -5,11 +5,43 @@ import Carbon.HIToolbox
 /// Puts text at the cursor in the frontmost app.
 @MainActor
 public enum TextInserter {
-    public enum Method: String, CaseIterable, Sendable {
-        /// Pasteboard + synthetic ⌘V, then restore the old clipboard. Fast and works almost everywhere.
+    public enum Method: String, CaseIterable, Sendable, Codable {
+        /// Pasteboard + synthetic ⌘V. Fast and works almost everywhere.
         case paste
         /// Synthetic key events carrying the text. Slower; for apps that block paste.
         case type
+
+        public var displayName: String {
+            switch self {
+            case .paste: "Paste (⌘V)"
+            case .type: "Type it out"
+            }
+        }
+    }
+
+    /// Whether to put the old clipboard back after pasting.
+    public enum ClipboardHandling: String, CaseIterable, Sendable, Codable {
+        case restore, keepTranscript
+
+        public var displayName: String {
+            switch self {
+            case .restore: "Restore previous clipboard"
+            case .keepTranscript: "Leave transcript on clipboard"
+            }
+        }
+    }
+
+    /// A key to press after inserting, to send a chat message.
+    public enum AutoSubmit: String, CaseIterable, Sendable, Codable {
+        case off, enter, commandEnter
+
+        public var displayName: String {
+            switch self {
+            case .off: "Off"
+            case .enter: "Press Return"
+            case .commandEnter: "Press ⌘ Return"
+            }
+        }
     }
 
     /// True when Talkey may post keyboard events (Accessibility permission).
@@ -28,17 +60,34 @@ public enum TextInserter {
         }
     }
 
-    public static func insert(_ text: String, method: Method = .paste) async {
+    public static func insert(
+        _ text: String, method: Method = .paste, clipboard: ClipboardHandling = .restore,
+        autoSubmit: AutoSubmit = .off
+    ) async {
         guard !text.isEmpty else { return }
         switch method {
-        case .paste: await paste(text)
+        case .paste: await paste(text, restore: clipboard == .restore)
         case .type: type(text)
         }
+        switch autoSubmit {
+        case .off: break
+        case .enter:
+            try? await Task.sleep(for: .milliseconds(60))
+            postKey(CGKeyCode(kVK_Return), flags: [])
+        case .commandEnter:
+            try? await Task.sleep(for: .milliseconds(60))
+            postKey(CGKeyCode(kVK_Return), flags: .maskCommand)
+        }
+    }
+
+    /// Presses Delete `count` times, for "scratch that".
+    public static func deleteBackward(_ count: Int) {
+        for _ in 0..<max(count, 0) { postKey(CGKeyCode(kVK_Delete), flags: []) }
     }
 
     // MARK: Paste
 
-    private static func paste(_ text: String) async {
+    private static func paste(_ text: String, restore shouldRestore: Bool) async {
         let pasteboard = NSPasteboard.general
         let saved = snapshot(pasteboard)
 
@@ -50,6 +99,7 @@ public enum TextInserter {
         let ourChange = pasteboard.changeCount
 
         postKey(CGKeyCode(kVK_ANSI_V), flags: .maskCommand)
+        guard shouldRestore else { return }
 
         // Give the target app time to read the pasteboard before restoring it.
         try? await Task.sleep(for: .milliseconds(400))

@@ -14,7 +14,9 @@ public actor NemotronEngine: StreamingTranscriptionEngine {
     private var streamedSamples = 0
 
     /// `chunkSize`: 560 ms gives the snappiest live text; 2240 ms has the best throughput.
-    public init(chunkSize: NemotronChunkSize = .ms560) {
+    public static let defaultChunkSize: NemotronChunkSize = .ms560
+
+    public init(chunkSize: NemotronChunkSize = NemotronEngine.defaultChunkSize) {
         self.chunkSize = chunkSize
     }
 

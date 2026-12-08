@@ -3,33 +3,47 @@ import TalkeyCore
 
 @main
 struct TalkeyApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var controller: DictationController
+    @State private var models: ModelManager
     private let hud: RecordingHUDController
 
     init() {
         let controller = DictationController()
+        let models = ModelManager()
         _controller = State(initialValue: controller)
+        _models = State(initialValue: models)
         hud = RecordingHUDController(controller: controller)
+        SettingsWindowController.shared.controller = controller
+        SettingsWindowController.shared.models = models
         controller.start()
     }
 
     var body: some Scene {
-        MenuBarExtra {
+        MenuBarExtra(isInserted: Binding(
+            get: { SettingsStore.shared.showMenuBarIcon },
+            set: { SettingsStore.shared.showMenuBarIcon = $0 }
+        )) {
             MenuContent(controller: controller)
         } label: {
             Image(systemName: controller.state.symbol)
         }
         .menuBarExtraStyle(.window)
+    }
+}
 
-        Settings {
-            SettingsView(controller: controller)
-        }
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// Opening Talkey again (Finder, Spotlight, Dock) shows Settings, the way back in
+    /// when the menu bar icon is hidden.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        MainActor.assumeIsolated { SettingsWindowController.shared.show() }
+        return true
     }
 }
 
 struct MenuContent: View {
-    @Bindable var controller: DictationController
-    @Environment(\.openSettings) private var openSettings
+    let controller: DictationController
+    @Bindable private var settings = SettingsStore.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -41,6 +55,7 @@ struct MenuContent: View {
                     Text("Talkey needs Accessibility access to notice the dictation key in any app and paste your words. Nothing else uses it.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                     HStack {
                         Button("Grant Access…") { controller.requestAccessibility() }
                             .buttonStyle(.borderedProminent)
@@ -49,9 +64,9 @@ struct MenuContent: View {
                     }
                 }
             } else if controller.state == .ready {
-                Text(controller.mode == .hold
-                    ? "Hold \(controller.hotkey.displayName) and talk."
-                    : "Press \(controller.hotkey.displayName) to start and stop.")
+                Text(settings.mode == .hold
+                    ? "Hold \(settings.hotkey.shortName) and talk."
+                    : "Press \(settings.hotkey.shortName) to start and stop.")
                     .foregroundStyle(.secondary)
             }
 
@@ -68,69 +83,20 @@ struct MenuContent: View {
                 }
             }
 
-            Picker("Model", selection: $controller.engineID) {
+            Picker("Model", selection: $settings.engine) {
                 ForEach(EngineID.allCases, id: \.self) { Text($0.displayName).tag($0) }
             }
 
             Divider()
             HStack {
-                Button("Settings…") { openSettings() }
+                Button("Settings…") { SettingsWindowController.shared.show() }
+                    .keyboardShortcut(",")
                 Spacer()
-                Button("Quit") { NSApplication.shared.terminate(nil) }
+                Button("Quit Talkey") { NSApplication.shared.terminate(nil) }
+                    .keyboardShortcut("q")
             }
         }
         .padding()
         .frame(width: 300)
-    }
-}
-
-struct SettingsView: View {
-    @Bindable var controller: DictationController
-
-    var body: some View {
-        TabView {
-            Tab("General", systemImage: "gearshape") {
-                Form {
-                    Toggle("Play start and stop sounds", isOn: $controller.playSounds)
-                    LabeledContent("Accessibility") {
-                        if controller.hasAccessibility {
-                            Text("Granted").foregroundStyle(.secondary)
-                        } else {
-                            Button("Grant…") { controller.requestAccessibility() }
-                        }
-                    }
-                }
-                .formStyle(.grouped)
-            }
-            Tab("Engine", systemImage: "waveform") {
-                Form {
-                    Picker("Model", selection: $controller.engineID) {
-                        ForEach(EngineID.allCases, id: \.self) { Text($0.displayName).tag($0) }
-                    }
-                    Text("Models download on first use and run entirely on this Mac.")
-                        .foregroundStyle(.secondary)
-                }
-                .formStyle(.grouped)
-            }
-            Tab("Shortcuts", systemImage: "keyboard") {
-                Form {
-                    Picker("Dictation key", selection: $controller.hotkey) {
-                        ForEach(Hotkey.presets, id: \.self) { Text($0.displayName).tag($0) }
-                    }
-                    Picker("Mode", selection: $controller.mode) {
-                        ForEach(ActivationMode.allCases, id: \.self) { Text($0.displayName).tag($0) }
-                    }
-                    if controller.hotkey == .modifier(.fn) {
-                        Text("Turn off the Fn shortcut for macOS Dictation in System Settings > Keyboard, or both will start.")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .formStyle(.grouped)
-            }
-            Tab("History", systemImage: "clock") {
-                Form { Text("Coming in milestone 5.") }.formStyle(.grouped)
-            }
-        }
-        .frame(width: 480, height: 320)
     }
 }

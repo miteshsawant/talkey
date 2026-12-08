@@ -1,0 +1,140 @@
+import Foundation
+import Observation
+import ServiceManagement
+import TalkeyCore
+
+/// Every user preference, persisted in UserDefaults. The single source of truth for settings.
+@MainActor
+@Observable
+final class SettingsStore {
+    static let shared = SettingsStore()
+    @ObservationIgnored private let defaults = UserDefaults.standard
+
+    enum OverlayStyle: String, CaseIterable, Codable {
+        case live, minimal, off
+        var displayName: String {
+            switch self {
+            case .live: "Show live text"
+            case .minimal: "Waveform only"
+            case .off: "Hidden"
+            }
+        }
+    }
+
+    enum OverlayPosition: String, CaseIterable, Codable {
+        case bottom, top
+        var displayName: String { self == .bottom ? "Bottom" : "Top" }
+    }
+
+    enum UnloadAfter: Int, CaseIterable, Codable {
+        case never = 0, fiveMinutes = 300, fifteenMinutes = 900, oneHour = 3600, fourHours = 14400
+        var displayName: String {
+            switch self {
+            case .never: "Never"
+            case .fiveMinutes: "After 5 minutes"
+            case .fifteenMinutes: "After 15 minutes"
+            case .oneHour: "After 1 hour"
+            case .fourHours: "After 4 hours"
+            }
+        }
+    }
+
+    // General
+    var hotkey: Hotkey { didSet { defaults.set(hotkey.storageKey, forKey: "hotkey") } }
+    var mode: ActivationMode { didSet { save(mode.rawValue, "mode") } }
+    var doubleTapToLock: Bool { didSet { save(doubleTapToLock, "doubleTapToLock") } }
+    var microphoneUID: String? { didSet { save(microphoneUID, "microphoneUID") } }
+    var ducking: AudioDucker.Mode { didSet { save(ducking.rawValue, "ducking") } }
+    var playSounds: Bool { didSet { save(playSounds, "playSounds") } }
+    var soundOutputUID: String? { didSet { save(soundOutputUID, "soundOutputUID") } }
+
+    // Models
+    var engine: EngineID { didSet { save(engine.rawValue, "engine") } }
+    /// Qwen3-ASR language hint; nil auto-detects.
+    var qwenLanguage: String? { didSet { save(qwenLanguage, "qwenLanguage") } }
+    var unloadAfter: UnloadAfter { didSet { save(unloadAfter.rawValue, "unloadAfter") } }
+
+    // Vocabulary
+    var customWords: [String] { didSet { save(customWords, "customWords") } }
+    var replacements: [TextPostProcessor.Replacement] {
+        didSet { defaults.set(try? JSONEncoder().encode(replacements), forKey: "replacements") }
+    }
+    var removeFillers: Bool { didSet { save(removeFillers, "removeFillers") } }
+    var spokenCommands: Bool { didSet { save(spokenCommands, "spokenCommands") } }
+
+    // Output
+    var pasteMethod: TextInserter.Method { didSet { save(pasteMethod.rawValue, "pasteMethod") } }
+    var clipboard: TextInserter.ClipboardHandling { didSet { save(clipboard.rawValue, "clipboard") } }
+    var autoSubmit: TextInserter.AutoSubmit { didSet { save(autoSubmit.rawValue, "autoSubmit") } }
+    var trailingSpace: Bool { didSet { save(trailingSpace, "trailingSpace") } }
+
+    // App
+    var showMenuBarIcon: Bool { didSet { save(showMenuBarIcon, "showMenuBarIcon") } }
+    var overlayStyle: OverlayStyle { didSet { save(overlayStyle.rawValue, "overlayStyle") } }
+    var overlayPosition: OverlayPosition { didSet { save(overlayPosition.rawValue, "overlayPosition") } }
+
+    /// Backed by the system, not UserDefaults.
+    var launchAtLogin: Bool {
+        get {
+            access(keyPath: \.launchAtLogin)
+            return SMAppService.mainApp.status == .enabled
+        }
+        set {
+            withMutation(keyPath: \.launchAtLogin) {
+                do {
+                    if newValue { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+                } catch {
+                    NSLog("Talkey: launch at login change failed: \(error)")
+                }
+            }
+        }
+    }
+
+    var postProcessor: TextPostProcessor {
+        TextPostProcessor(
+            removeFillers: removeFillers, customWords: customWords, replacements: replacements,
+            spokenCommands: spokenCommands)
+    }
+
+    private init() {
+        let d = UserDefaults.standard
+        func value<T: RawRepresentable>(_ key: String, _ fallback: T) -> T where T.RawValue == String {
+            d.string(forKey: key).flatMap(T.init(rawValue:)) ?? fallback
+        }
+        func bool(_ key: String, _ fallback: Bool) -> Bool { d.object(forKey: key) as? Bool ?? fallback }
+
+        hotkey = d.string(forKey: "hotkey").flatMap(Hotkey.init(storageKey:)) ?? .default
+        mode = value("mode", .hold)
+        doubleTapToLock = bool("doubleTapToLock", true)
+        microphoneUID = d.string(forKey: "microphoneUID")
+        ducking = value("ducking", .lower)
+        playSounds = bool("playSounds", true)
+        soundOutputUID = d.string(forKey: "soundOutputUID")
+
+        engine = value("engine", .parakeetV3)
+        qwenLanguage = d.string(forKey: "qwenLanguage")
+        unloadAfter = UnloadAfter(rawValue: d.integer(forKey: "unloadAfter")) ?? .never
+
+        // Seed the app's own name so it is spelled right out of the box.
+        customWords = d.stringArray(forKey: "customWords") ?? ["Talkey"]
+        replacements =
+            d.data(forKey: "replacements").flatMap {
+                try? JSONDecoder().decode([TextPostProcessor.Replacement].self, from: $0)
+            } ?? []
+        removeFillers = bool("removeFillers", true)
+        spokenCommands = bool("spokenCommands", true)
+
+        pasteMethod = value("pasteMethod", .paste)
+        clipboard = value("clipboard", .restore)
+        autoSubmit = value("autoSubmit", .off)
+        trailingSpace = bool("trailingSpace", true)
+
+        showMenuBarIcon = bool("showMenuBarIcon", true)
+        overlayStyle = value("overlayStyle", .live)
+        overlayPosition = value("overlayPosition", .bottom)
+    }
+
+    private func save(_ value: Any?, _ key: String) {
+        if let value { defaults.set(value, forKey: key) } else { defaults.removeObject(forKey: key) }
+    }
+}
