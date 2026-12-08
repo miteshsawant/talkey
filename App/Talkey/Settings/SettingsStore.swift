@@ -99,7 +99,7 @@ final class SettingsStore {
     private init() {
         let d = UserDefaults.standard
         func value<T: RawRepresentable>(_ key: String, _ fallback: T) -> T where T.RawValue == String {
-            d.string(forKey: key).flatMap(T.init(rawValue:)) ?? fallback
+            d.string(forKey: key).flatMap { T(rawValue: $0) } ?? fallback
         }
         func bool(_ key: String, _ fallback: Bool) -> Bool { d.object(forKey: key) as? Bool ?? fallback }
 
