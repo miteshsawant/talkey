@@ -45,6 +45,8 @@ final class DictationController {
     }
 
     let settings = SettingsStore.shared
+    let history: HistoryStore
+    private let vad = VoiceActivity()
 
     private(set) var state: State = .loadingModel(0)
     private(set) var hudPhase: HUDPhase = .hidden
@@ -81,13 +83,17 @@ final class DictationController {
     /// Clips shorter than this are treated as accidental taps.
     private let minimumDuration: TimeInterval = 0.3
 
-    init() {}
+    init(history: HistoryStore) {
+        self.history = history
+        lastTranscript = history.latest?.text ?? ""
+    }
 
     func start() {
         Task { _ = await MicrophoneRecorder.requestAccess() }
         startHotkey()
         observeSettings()
         reloadEngine()
+        Task { [vad] in try? await vad.load() }
     }
 
     // MARK: Settings
@@ -385,10 +391,22 @@ final class DictationController {
                 result = try await streaming.endStream()
             } else {
                 feeder?.cancel()
-                result = try await engine.transcribe(samples)
+                var audio = samples
+                if settings.voiceActivityDetection {
+                    guard let speech = await vad.trim(samples) else {
+                        // No speech at all: insert nothing rather than whatever the model imagines.
+                        partialText = ""
+                        state = .ready
+                        hudPhase = .hidden
+                        scheduleUnload()
+                        return
+                    }
+                    audio = speech
+                }
+                result = try await engine.transcribe(audio)
             }
             partialText = ""
-            let inserted = await deliver(result.text)
+            let inserted = await deliver(result.text, samples: samples)
             state = .ready
             if hudPhase != .hidden {
                 hudPhase = inserted ? .done : .hidden
@@ -406,7 +424,7 @@ final class DictationController {
     }
 
     /// Cleans up the transcript and inserts it. Returns false if there was nothing to insert.
-    private func deliver(_ raw: String) async -> Bool {
+    private func deliver(_ raw: String, samples: [Float]) async -> Bool {
         switch settings.postProcessor.process(raw) {
         case .scratchThat:
             TextInserter.deleteBackward(lastInsertedLength)
@@ -415,12 +433,30 @@ final class DictationController {
         case .insert(let text):
             guard !text.isEmpty else { return false }
             lastTranscript = text
+            history.add(text: text, rawText: raw, engine: settings.engine, samples: samples)
             let output = settings.trailingSpace && !text.hasSuffix("\n") ? text + " " : text
             await TextInserter.insert(
                 output, method: settings.pasteMethod, clipboard: settings.clipboard, autoSubmit: settings.autoSubmit)
             lastInsertedLength = output.count
             return true
         }
+    }
+
+    // MARK: History
+
+    /// Transcribes a saved recording again with the current model and cleanup settings.
+    func retry(_ entry: HistoryEntry) async throws {
+        guard let url = history.audioURL(for: entry) else { return }
+        let samples = try PCM.load(url)
+        guard let engine = await ensureEngine().value else { throw TalkeyEngineError.notLoaded(settings.engine) }
+        let result = try await engine.transcribe(samples)
+        let text: String
+        switch settings.postProcessor.process(result.text) {
+        case .insert(let cleaned): text = cleaned
+        case .scratchThat: text = result.text
+        }
+        history.update(entry, text: text, rawText: result.text, engine: settings.engine)
+        scheduleUnload()
     }
 
     // MARK: Helpers
