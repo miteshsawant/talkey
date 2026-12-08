@@ -2,13 +2,6 @@ import AppKit
 import SwiftUI
 
 struct AboutPane: View {
-    private var version: String {
-        let info = Bundle.main.infoDictionary
-        let short = info?["CFBundleShortVersionString"] as? String ?? "?"
-        let build = info?["CFBundleVersion"] as? String ?? "?"
-        return "\(short) (\(build))"
-    }
-
     private var dataFolder: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Talkey", isDirectory: true)
@@ -21,15 +14,23 @@ struct AboutPane: View {
                     Image(nsImage: NSApp.applicationIconImage)
                         .resizable().frame(width: 56, height: 56)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Talkey").font(.title2.weight(.semibold))
+                        HStack(spacing: 6) {
+                            Text("Talkey").font(.title2.weight(.semibold))
+                            if AppVersion.isBeta { BetaBadge() }
+                        }
                         Text("Push-to-talk dictation, fully on your Mac").foregroundStyle(.secondary)
                     }
                 }
                 .padding(.vertical, 4)
-                LabeledContent("Version", value: version)
+                LabeledContent("Version", value: AppVersion.full)
             }
 
             Section {
+                if AppVersion.isBeta {
+                    LabeledContent("Beta feedback") {
+                        Link("Report an Issue", destination: URL(string: "https://github.com/miteshsawant/talkey/issues/new")!)
+                    }
+                }
                 LabeledContent("Source code") {
                     Link("View on GitHub", destination: URL(string: "https://github.com/miteshsawant/talkey")!)
                 }

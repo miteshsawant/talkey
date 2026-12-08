@@ -48,8 +48,12 @@ struct MenuContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label(controller.state.label, systemImage: controller.state.symbol)
-                .font(.headline)
+            HStack {
+                Label(controller.state.label, systemImage: controller.state.symbol)
+                    .font(.headline)
+                Spacer()
+                if AppVersion.isBeta { BetaBadge() }
+            }
 
             if !controller.hasAccessibility || !controller.hotkeyActive {
                 VStack(alignment: .leading, spacing: 6) {

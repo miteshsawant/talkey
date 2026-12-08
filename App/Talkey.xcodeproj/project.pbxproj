@@ -14,6 +14,7 @@
 		2E7B590D6E487AF1D4103B4E /* TalkeyCore in Frameworks */ = {isa = PBXBuildFile; productRef = 2152E3A1FE8C68CC57C98389 /* TalkeyCore */; };
 		3F5B572C784D32007819CABE /* AdvancedPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B257CDA18639DB634706CE5 /* AdvancedPane.swift */; };
 		545BBDC1351069959A1858C0 /* AboutPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6445666F85732448A7AD5C63 /* AboutPane.swift */; };
+		7CBC11AD61D983C1F7E5379F /* AppVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = F07418F753DDE812050BBBA6 /* AppVersion.swift */; };
 		8D24CBCD391D184267D1432D /* RecordingHUD.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1AB5353EF73455065FB2267 /* RecordingHUD.swift */; };
 		AB39AF6BA0D6BD06B6308D72 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6B9EBF9E826666D3EEBBF157 /* Assets.xcassets */; };
 		ADAAC751096B8B322DFFAE5D /* ModelManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DFF9031A00625C265EBAD22 /* ModelManager.swift */; };
@@ -45,6 +46,7 @@
 		D1AB5353EF73455065FB2267 /* RecordingHUD.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingHUD.swift; sourceTree = "<group>"; };
 		E276BD8FC7E847E3C927269C /* SettingsWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindow.swift; sourceTree = "<group>"; };
 		E91525042800280A85D8E87B /* Local.xcconfig.example */ = {isa = PBXFileReference; path = Local.xcconfig.example; sourceTree = "<group>"; };
+		F07418F753DDE812050BBBA6 /* AppVersion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppVersion.swift; sourceTree = "<group>"; };
 		F1F042D6557041E0568FEE04 /* VocabularyPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyPane.swift; sourceTree = "<group>"; };
 		F9B1FCD8C732821E017D48DF /* Talkey.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Talkey.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -97,6 +99,7 @@
 		C30ED717F049FEB47707C820 /* Talkey */ = {
 			isa = PBXGroup;
 			children = (
+				F07418F753DDE812050BBBA6 /* AppVersion.swift */,
 				6B9EBF9E826666D3EEBBF157 /* Assets.xcassets */,
 				0D0CB49B61F9D4294F3E5386 /* DictationController.swift */,
 				BA1DF05730931C86D68010B9 /* Info.plist */,
@@ -214,6 +217,7 @@
 			files = (
 				545BBDC1351069959A1858C0 /* AboutPane.swift in Sources */,
 				3F5B572C784D32007819CABE /* AdvancedPane.swift in Sources */,
+				7CBC11AD61D983C1F7E5379F /* AppVersion.swift in Sources */,
 				E2AA916FE8C46D3E6AA31C18 /* DictationController.swift in Sources */,
 				B95F832B88F5332DBE280894 /* GeneralPane.swift in Sources */,
 				B805D649558CE490AD9F7D8E /* HistoryPane.swift in Sources */,
@@ -267,6 +271,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -280,6 +285,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -343,6 +349,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -362,6 +369,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
