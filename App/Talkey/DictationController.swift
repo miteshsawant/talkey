@@ -85,9 +85,22 @@ final class DictationController {
 
     // MARK: Permissions
 
-    /// Opens System Settings > Accessibility. We don't also show the system alert:
-    /// macOS leaves that alert on screen even after access is granted in Settings.
+    /// Shows the macOS Accessibility alert, whose own "Open System Settings" button takes the
+    /// user there. macOS only shows that alert once per app, so later clicks open Settings directly.
+    /// Either way we poll and carry on as soon as access is granted.
     func requestAccessibility() {
+        let defaults = UserDefaults.standard
+        if defaults.bool(forKey: "accessibilityPromptShown") {
+            TextInserter.openAccessibilitySettings()
+        } else {
+            defaults.set(true, forKey: "accessibilityPromptShown")
+            TextInserter.requestAccessibility()
+        }
+        pollForAccessibility()
+    }
+
+    /// Manual fallback for when the alert was dismissed.
+    func openAccessibilitySettings() {
         TextInserter.openAccessibilitySettings()
         pollForAccessibility()
     }
