@@ -3,14 +3,21 @@ import TalkeyCore
 
 @main
 struct TalkeyApp: App {
-    @State private var controller = DictationController()
+    @State private var controller: DictationController
+    private let hud: RecordingHUDController
+
+    init() {
+        let controller = DictationController()
+        _controller = State(initialValue: controller)
+        hud = RecordingHUDController(controller: controller)
+        controller.start()
+    }
 
     var body: some Scene {
         MenuBarExtra {
             MenuContent(controller: controller)
         } label: {
             Image(systemName: controller.state.symbol)
-                .task { controller.start() }
         }
         .menuBarExtraStyle(.window)
 
@@ -46,12 +53,6 @@ struct MenuContent: View {
                     ? "Hold \(controller.hotkey.displayName) and talk."
                     : "Press \(controller.hotkey.displayName) to start and stop.")
                     .foregroundStyle(.secondary)
-            }
-
-            if controller.state == .recording, !controller.partialText.isEmpty {
-                Text(controller.partialText)
-                    .font(.callout)
-                    .lineLimit(4)
             }
 
             if !controller.lastTranscript.isEmpty {

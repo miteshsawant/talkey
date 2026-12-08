@@ -38,6 +38,21 @@ final class DictationController {
     private(set) var lastTranscript = ""
     /// Live text from a streaming engine while recording.
     private(set) var partialText = ""
+    /// What the floating recording HUD shows.
+    enum HUDPhase: Equatable {
+        case hidden
+        case listening
+        case transcribing
+        case done
+        case error(String)
+    }
+
+    private(set) var hudPhase: HUDPhase = .hidden
+    /// Recent input levels (0...1), newest last, for the HUD waveform.
+    private(set) var levels: [Float] = Array(repeating: 0, count: DictationController.levelCount)
+    private(set) var recordingStarted: Date?
+    static let levelCount = 14
+
     private(set) var hasAccessibility = TextInserter.hasAccessibility
     private(set) var hotkeyActive = false
 
@@ -175,14 +190,19 @@ final class DictationController {
             }
         case (.released, .toggle):
             break
-        case (.cancelled, _):
+        case (.cancelled, _), (.escape, _):
             cancelRecording()
         }
     }
 
     private func beginRecording() {
         guard state == .ready, let engine else {
-            if case .error = state { NSSound.beep() }
+            if case .loadingModel = state { hudPhase = .error("Still loading \(engineID.displayName)…") }
+            NSSound.beep()
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(2))
+                if case .error = self.hudPhase { self.hudPhase = .hidden }
+            }
             return
         }
         let recorder = MicrophoneRecorder()
@@ -195,17 +215,40 @@ final class DictationController {
         }
         self.recorder = recorder
         partialText = ""
+        levels = Array(repeating: 0, count: Self.levelCount)
+        recordingStarted = Date()
         state = .recording
+        hudPhase = .listening
+        monitor?.interceptsEscape = true
         sound("Tink")
 
-        if let streaming = engine as? any StreamingTranscriptionEngine {
-            feeder = Task { [weak self] in
+        // One consumer reads the mic stream: it drives the waveform and feeds a streaming engine.
+        let streaming = engine as? any StreamingTranscriptionEngine
+        feeder = Task { [weak self] in
+            if let streaming {
                 try await streaming.beginStream { text in
                     Task { @MainActor in self?.partialText = text }
                 }
-                for await chunk in chunks { try await streaming.append(chunk) }
+            }
+            for await chunk in chunks {
+                let level = Self.level(of: chunk)
+                await MainActor.run { self?.pushLevel(level) }
+                try await streaming?.append(chunk)
             }
         }
+    }
+
+    private func pushLevel(_ level: Float) {
+        levels.removeFirst()
+        levels.append(level)
+    }
+
+    /// RMS mapped to 0...1 on a rough dB scale, so normal speech fills the bars.
+    nonisolated private static func level(of chunk: [Float]) -> Float {
+        guard !chunk.isEmpty else { return 0 }
+        let rms = (chunk.reduce(0) { $0 + $1 * $1 } / Float(chunk.count)).squareRoot()
+        let db = 20 * log10(max(rms, 1e-6))
+        return min(max((db + 50) / 40, 0), 1)
     }
 
     private func cancelRecording() {
@@ -215,27 +258,41 @@ final class DictationController {
         feeder?.cancel()
         feeder = nil
         partialText = ""
+        recordingStarted = nil
+        monitor?.interceptsEscape = false
         state = .ready
+        hudPhase = .hidden
     }
 
     private func finishRecording() async {
         guard state == .recording, let recorder, let engine else { return }
         let samples = recorder.stop()
         self.recorder = nil
+        monitor?.interceptsEscape = false
+        recordingStarted = nil
+        let feeder = self.feeder
+        self.feeder = nil
+
+        let tooShort = Double(samples.count) / talkeySampleRate < minimumDuration
+        if tooShort {
+            feeder?.cancel()
+            partialText = ""
+            state = .ready
+            hudPhase = .hidden
+            return
+        }
+
         state = .transcribing
+        hudPhase = .transcribing
         sound("Pop")
 
         do {
             let result: TranscriptionResult
-            if let streaming = engine as? any StreamingTranscriptionEngine, let feeder {
-                try await feeder.value
-                self.feeder = nil
+            if let streaming = engine as? any StreamingTranscriptionEngine {
+                try await feeder?.value
                 result = try await streaming.endStream()
             } else {
-                guard Double(samples.count) / talkeySampleRate >= minimumDuration else {
-                    state = .ready
-                    return
-                }
+                feeder?.cancel()
                 result = try await engine.transcribe(samples)
             }
             partialText = ""
@@ -245,12 +302,17 @@ final class DictationController {
                 await TextInserter.insert(text + " ")
             }
             state = .ready
+            hudPhase = text.isEmpty ? .hidden : .done
+            if hudPhase == .done {
+                try? await Task.sleep(for: .milliseconds(700))
+                if hudPhase == .done { hudPhase = .hidden }
+            }
         } catch {
-            feeder = nil
             partialText = ""
-            state = .error("Transcription failed: \(error.localizedDescription)")
+            state = .ready
+            hudPhase = .error("Transcription failed: \(error.localizedDescription)")
             try? await Task.sleep(for: .seconds(3))
-            if case .error = state { state = .ready }
+            if case .error = hudPhase { hudPhase = .hidden }
         }
     }
 

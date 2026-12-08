@@ -16,7 +16,12 @@ public final class HotkeyMonitor: @unchecked Sendable {
         /// Another key was typed while a modifier hotkey was held (e.g. ⌥-E for an accent),
         /// so this wasn't meant as dictation.
         case cancelled
+        /// Esc was pressed while `interceptsEscape` was on.
+        case escape
     }
+
+    /// While true (during a recording), Esc is swallowed and reported as `.escape`.
+    public var interceptsEscape = false
 
     public var hotkey: Hotkey {
         didSet { isDown = false }
@@ -88,6 +93,11 @@ public final class HotkeyMonitor: @unchecked Sendable {
 
         let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
         let flags = event.flags.rawValue
+
+        if interceptsEscape, keyCode == 53, type == .keyDown || type == .keyUp {
+            if type == .keyDown { emit(.escape) }
+            return nil
+        }
 
         switch hotkey {
         case .modifier(let key):
