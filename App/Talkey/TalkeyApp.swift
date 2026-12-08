@@ -9,7 +9,8 @@ struct TalkeyApp: App {
     private let hud: RecordingHUDController
 
     init() {
-        let controller = DictationController()
+        let history = HistoryStore()
+        let controller = DictationController(history: history)
         let models = ModelManager()
         _controller = State(initialValue: controller)
         _models = State(initialValue: models)

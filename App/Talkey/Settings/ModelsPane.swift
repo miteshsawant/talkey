@@ -29,6 +29,13 @@ struct ModelsPane: View {
                 }
             }
 
+            Section("Transcription") {
+                Toggle(isOn: $settings.voiceActivityDetection) {
+                    Text("Voice activity detection")
+                    Text("Trims silence and ignores recordings with no speech, so nothing made-up gets typed")
+                }
+            }
+
             Section("Memory") {
                 Picker(selection: $settings.unloadAfter) {
                     ForEach(SettingsStore.UnloadAfter.allCases, id: \.self) { Text($0.displayName).tag($0) }

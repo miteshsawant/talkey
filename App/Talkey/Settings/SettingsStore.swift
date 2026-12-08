@@ -39,6 +39,30 @@ final class SettingsStore {
         }
     }
 
+    enum RecordingRetention: Int, CaseIterable, Codable {
+        case never = 0, oneDay = 86_400, oneWeek = 604_800, twoWeeks = 1_209_600, oneMonth = 2_592_000
+        var displayName: String {
+            switch self {
+            case .never: "Never"
+            case .oneDay: "After 1 day"
+            case .oneWeek: "After 1 week"
+            case .twoWeeks: "After 2 weeks"
+            case .oneMonth: "After 1 month"
+            }
+        }
+        var seconds: TimeInterval? { self == .never ? nil : TimeInterval(rawValue) }
+    }
+
+    // History
+    /// Most recent unstarred dictations to keep. 0 turns history off.
+    var historyLimit: Int { didSet { save(historyLimit, "historyLimit") } }
+    var saveRecordings: Bool { didSet { save(saveRecordings, "saveRecordings") } }
+    var deleteRecordingsAfter: RecordingRetention { didSet { save(deleteRecordingsAfter.rawValue, "deleteRecordingsAfter") } }
+
+    // Transcription
+    /// Trim silence with Silero VAD and skip recordings with no speech.
+    var voiceActivityDetection: Bool { didSet { save(voiceActivityDetection, "voiceActivityDetection") } }
+
     // General
     var hotkey: Hotkey { didSet { defaults.set(hotkey.storageKey, forKey: "hotkey") } }
     var mode: ActivationMode { didSet { save(mode.rawValue, "mode") } }
@@ -128,6 +152,11 @@ final class SettingsStore {
         clipboard = value("clipboard", .restore)
         autoSubmit = value("autoSubmit", .off)
         trailingSpace = bool("trailingSpace", true)
+
+        historyLimit = d.object(forKey: "historyLimit") as? Int ?? 100
+        saveRecordings = bool("saveRecordings", true)
+        deleteRecordingsAfter = RecordingRetention(rawValue: d.object(forKey: "deleteRecordingsAfter") as? Int ?? 1_209_600) ?? .twoWeeks
+        voiceActivityDetection = bool("voiceActivityDetection", true)
 
         showMenuBarIcon = bool("showMenuBarIcon", true)
         overlayStyle = value("overlayStyle", .live)
