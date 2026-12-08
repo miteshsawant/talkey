@@ -37,7 +37,7 @@ final class SettingsWindowController {
 }
 
 enum SettingsPane: String, CaseIterable, Identifiable {
-    case general, models, vocabulary, history, advanced, about
+    case general, models, vocabulary, postProcess, history, advanced, about
     var id: String { rawValue }
 
     var title: String {
@@ -45,6 +45,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .general: "General"
         case .models: "Models"
         case .vocabulary: "Vocabulary"
+        case .postProcess: "Post Process"
         case .history: "History"
         case .advanced: "Advanced"
         case .about: "About"
@@ -56,6 +57,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .general: "gearshape.fill"
         case .models: "waveform"
         case .vocabulary: "character.book.closed.fill"
+        case .postProcess: "sparkles"
         case .history: "clock.fill"
         case .advanced: "slider.horizontal.3"
         case .about: "info"
@@ -67,6 +69,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .general: .gray
         case .models: .blue
         case .vocabulary: .orange
+        case .postProcess: .purple
         case .history: .green
         case .advanced: .indigo
         case .about: .secondary
@@ -79,6 +82,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .general: ["shortcut", "hotkey", "key", "hold", "toggle", "microphone", "mic", "sound", "audio", "lower", "mute", "double"]
         case .models: ["parakeet", "nemotron", "qwen", "download", "language", "engine", "delete", "unload", "memory"]
         case .vocabulary: ["custom", "words", "replace", "filler", "scratch", "new line", "spelling", "names"]
+        case .postProcess: ["apple intelligence", "ai", "cleanup", "prompt", "rewrite", "email", "polish", "format"]
         case .history: ["recordings", "star", "retry", "playback", "delete", "limit", "transcripts"]
         case .advanced: ["login", "startup", "menu bar", "icon", "overlay", "hud", "paste", "clipboard", "submit", "enter", "space"]
         case .about: ["version", "github", "folder", "data"]
@@ -130,6 +134,7 @@ struct SettingsRootView: View {
                 case .general: GeneralPane(controller: controller)
                 case .models: ModelsPane(models: models)
                 case .vocabulary: VocabularyPane()
+                case .postProcess: PostProcessPane(controller: controller)
                 case .history: HistoryPane(controller: controller)
                 case .advanced: AdvancedPane()
                 case .about: AboutPane()

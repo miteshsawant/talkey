@@ -23,7 +23,9 @@ struct GeneralPane: View {
 
             Section {
                 SettingRow(title: "Dictation key", detail: settings.mode == .hold ? "Hold to talk, release to insert" : "Press to start, press again to insert") {
-                    ShortcutRecorder(hotkey: $settings.hotkey, controller: controller)
+                    ShortcutRecorder(
+                        hotkey: Binding(get: { settings.hotkey }, set: { settings.hotkey = $0 ?? .default }),
+                        defaultHotkey: .default, controller: controller)
                 }
                 Picker(selection: $settings.mode) {
                     ForEach(ActivationMode.allCases, id: \.self) { Text($0.displayName).tag($0) }
@@ -79,26 +81,28 @@ struct GeneralPane: View {
 
 /// Shows the current shortcut as a keycap; click Change… and press a new key or combo.
 struct ShortcutRecorder: View {
-    @Binding var hotkey: Hotkey
+    @Binding var hotkey: Hotkey?
+    /// What the reset button restores; nil means "no shortcut".
+    var defaultHotkey: Hotkey?
     let controller: DictationController
     @State private var recording = false
     @State private var monitor: Any?
 
     var body: some View {
         HStack(spacing: 8) {
-            Text(recording ? "Press a key…" : hotkey.shortName)
+            Text(recording ? "Press a key…" : (hotkey?.shortName ?? "None"))
                 .font(.system(.body, design: .rounded).weight(.medium))
                 .padding(.horizontal, 10).padding(.vertical, 3)
                 .background(recording ? AnyShapeStyle(.tint.opacity(0.2)) : AnyShapeStyle(.quaternary), in: .rect(cornerRadius: 6))
             Button(recording ? "Cancel" : "Change…") { recording ? stop() : start() }
-            if hotkey != .default, !recording {
+            if hotkey != defaultHotkey, !recording {
                 Button {
-                    hotkey = .default
+                    hotkey = defaultHotkey
                 } label: {
-                    Image(systemName: "arrow.counterclockwise")
+                    Image(systemName: defaultHotkey == nil ? "xmark.circle" : "arrow.counterclockwise")
                 }
                 .buttonStyle(.borderless)
-                .help("Reset to Right Option")
+                .help(defaultHotkey == nil ? "Remove shortcut" : "Reset to \(defaultHotkey!.shortName)")
             }
         }
         .onDisappear { stop() }
