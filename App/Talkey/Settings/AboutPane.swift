@@ -23,6 +23,7 @@ struct AboutPane: View {
                 }
                 .padding(.vertical, 4)
                 LabeledContent("Version", value: AppVersion.full)
+                    .settingAnchor("about.version")
             }
 
             Section {
@@ -30,6 +31,7 @@ struct AboutPane: View {
                     LabeledContent("Beta feedback") {
                         Link("Report an Issue", destination: URL(string: "https://github.com/miteshsawant/talkey/issues/new")!)
                     }
+                    .settingAnchor("about.feedback")
                 }
                 LabeledContent("Source code") {
                     Link("View on GitHub", destination: URL(string: "https://github.com/miteshsawant/talkey")!)
@@ -40,6 +42,7 @@ struct AboutPane: View {
                         NSWorkspace.shared.activateFileViewerSelecting([dataFolder])
                     }
                 }
+                .settingAnchor("about.data")
             }
 
             Section("Acknowledgments") {

@@ -16,6 +16,7 @@ struct VocabularyPane: View {
                     Button("Add", action: addWord)
                         .disabled(newWord.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
+                .settingAnchor("vocabulary.words")
                 if !settings.customWords.isEmpty {
                     FlowTags(items: settings.customWords) { word in
                         settings.customWords.removeAll { $0 == word }
@@ -36,6 +37,7 @@ struct VocabularyPane: View {
                     Button("Add", action: addReplacement)
                         .disabled(heard.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
+                .settingAnchor("vocabulary.replacements")
                 ForEach(settings.replacements, id: \.self) { r in
                     HStack {
                         Text(r.heard)
@@ -61,10 +63,12 @@ struct VocabularyPane: View {
                     Text("Remove filler words")
                     Text("Drops “um”, “uh” and similar")
                 }
+                .settingAnchor("vocabulary.fillers")
                 Toggle(isOn: $settings.spokenCommands) {
                     Text("Spoken commands")
                     Text("“New line”, “new paragraph”, and “scratch that” to delete what was just inserted")
                 }
+                .settingAnchor("vocabulary.commands")
             }
         }
         .formStyle(.grouped)
