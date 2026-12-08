@@ -2,7 +2,7 @@
 
 Hold a key, talk, release, and clean text appears at the cursor in any Mac app. Fully on-device, using open speech models.
 
-Status: milestone 1 (engine spike). The app itself is a placeholder menu bar shell for now.
+Status: milestone 2 (core loop). Hold Right Option, talk, release, and the text is pasted into the front app.
 
 ## Requirements
 

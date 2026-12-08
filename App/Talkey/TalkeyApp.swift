@@ -3,33 +3,66 @@ import TalkeyCore
 
 @main
 struct TalkeyApp: App {
-    @AppStorage("engine") private var engine: EngineID = .parakeetV3
+    @State private var controller = DictationController()
 
     var body: some Scene {
-        MenuBarExtra("Talkey", systemImage: "waveform") {
-            MenuContent(engine: $engine)
+        MenuBarExtra {
+            MenuContent(controller: controller)
+        } label: {
+            Image(systemName: controller.state.symbol)
+                .task { controller.start() }
         }
         .menuBarExtraStyle(.window)
 
         Settings {
-            SettingsView(engine: $engine)
+            SettingsView(controller: controller)
         }
     }
 }
 
-/// Placeholder menu. The real dictation loop arrives in milestone 2.
 struct MenuContent: View {
-    @Binding var engine: EngineID
+    @Bindable var controller: DictationController
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Ready", systemImage: "mic")
+            Label(controller.state.label, systemImage: controller.state.symbol)
                 .font(.headline)
-            Text("Hold the dictation key to talk.")
-                .foregroundStyle(.secondary)
 
-            Picker("Model", selection: $engine) {
+            if !controller.hasAccessibility || !controller.hotkeyActive {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Talkey needs Accessibility access to see the hotkey and paste text.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                    Button("Grant Accessibility Access…") { controller.requestAccessibility() }
+                }
+            } else if controller.state == .ready {
+                Text(controller.mode == .hold
+                    ? "Hold \(controller.hotkey.displayName) and talk."
+                    : "Press \(controller.hotkey.displayName) to start and stop.")
+                    .foregroundStyle(.secondary)
+            }
+
+            if controller.state == .recording, !controller.partialText.isEmpty {
+                Text(controller.partialText)
+                    .font(.callout)
+                    .lineLimit(4)
+            }
+
+            if !controller.lastTranscript.isEmpty {
+                GroupBox {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(controller.lastTranscript)
+                            .lineLimit(4)
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Button("Copy") { controller.copyLastTranscript() }
+                            .controlSize(.small)
+                    }
+                }
+            }
+
+            Picker("Model", selection: $controller.engineID) {
                 ForEach(EngineID.allCases, id: \.self) { Text($0.displayName).tag($0) }
             }
 
@@ -41,26 +74,56 @@ struct MenuContent: View {
             }
         }
         .padding()
-        .frame(width: 280)
+        .frame(width: 300)
     }
 }
 
 struct SettingsView: View {
-    @Binding var engine: EngineID
+    @Bindable var controller: DictationController
 
     var body: some View {
         TabView {
-            Tab("General", systemImage: "gearshape") { Form { Text("Coming in milestone 4.") }.formStyle(.grouped) }
-            Tab("Engine", systemImage: "waveform") {
+            Tab("General", systemImage: "gearshape") {
                 Form {
-                    Picker("Model", selection: $engine) {
-                        ForEach(EngineID.allCases, id: \.self) { Text($0.displayName).tag($0) }
+                    Toggle("Play start and stop sounds", isOn: $controller.playSounds)
+                    LabeledContent("Accessibility") {
+                        if controller.hasAccessibility {
+                            Text("Granted").foregroundStyle(.secondary)
+                        } else {
+                            Button("Grant…") { controller.requestAccessibility() }
+                        }
                     }
                 }
                 .formStyle(.grouped)
             }
-            Tab("Shortcuts", systemImage: "keyboard") { Form { Text("Coming in milestone 2.") }.formStyle(.grouped) }
-            Tab("History", systemImage: "clock") { Form { Text("Coming in milestone 5.") }.formStyle(.grouped) }
+            Tab("Engine", systemImage: "waveform") {
+                Form {
+                    Picker("Model", selection: $controller.engineID) {
+                        ForEach(EngineID.allCases, id: \.self) { Text($0.displayName).tag($0) }
+                    }
+                    Text("Models download on first use and run entirely on this Mac.")
+                        .foregroundStyle(.secondary)
+                }
+                .formStyle(.grouped)
+            }
+            Tab("Shortcuts", systemImage: "keyboard") {
+                Form {
+                    Picker("Dictation key", selection: $controller.hotkey) {
+                        ForEach(Hotkey.presets, id: \.self) { Text($0.displayName).tag($0) }
+                    }
+                    Picker("Mode", selection: $controller.mode) {
+                        ForEach(ActivationMode.allCases, id: \.self) { Text($0.displayName).tag($0) }
+                    }
+                    if controller.hotkey == .modifier(.fn) {
+                        Text("Turn off the Fn shortcut for macOS Dictation in System Settings > Keyboard, or both will start.")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .formStyle(.grouped)
+            }
+            Tab("History", systemImage: "clock") {
+                Form { Text("Coming in milestone 5.") }.formStyle(.grouped)
+            }
         }
         .frame(width: 480, height: 320)
     }
