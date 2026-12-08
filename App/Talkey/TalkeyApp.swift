@@ -38,10 +38,15 @@ struct MenuContent: View {
 
             if !controller.hasAccessibility || !controller.hotkeyActive {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Talkey needs Accessibility access to see the hotkey and paste text.")
+                    Text("Talkey needs Accessibility access to notice the dictation key in any app and paste your words. Nothing else uses it.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
-                    Button("Grant Accessibility Access…") { controller.requestAccessibility() }
+                    HStack {
+                        Button("Grant Access…") { controller.requestAccessibility() }
+                            .buttonStyle(.borderedProminent)
+                        Button("Open Settings") { controller.openAccessibilitySettings() }
+                            .buttonStyle(.link)
+                    }
                 }
             } else if controller.state == .ready {
                 Text(controller.mode == .hold
