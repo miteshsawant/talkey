@@ -85,8 +85,9 @@ final class DictationController {
 
     // MARK: Permissions
 
+    /// Opens System Settings > Accessibility. We don't also show the system alert:
+    /// macOS leaves that alert on screen even after access is granted in Settings.
     func requestAccessibility() {
-        TextInserter.requestAccessibility()
         TextInserter.openAccessibilitySettings()
         pollForAccessibility()
     }
@@ -98,7 +99,9 @@ final class DictationController {
                 self?.handle(event)
             }
         }
-        hotkeyActive = monitor?.start() ?? false
+        // Creating an event tap without permission makes macOS show its own alert, which
+        // then never goes away. Only try once access is granted; the menu offers a button.
+        hotkeyActive = hasAccessibility && (monitor?.start() ?? false)
         if !hotkeyActive { pollForAccessibility() }
     }
 
