@@ -9,4 +9,4 @@ Packages/TalkeyKit/Package.resolved.bak
 recordings/
 spike-results/
 # Personal signing settings (Team ID)
-App/Local.xcconfig
+App/Config/Local.xcconfig

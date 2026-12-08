@@ -19,11 +19,12 @@
 		24B6B0207A07582CEE146858 /* TalkeyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TalkeyApp.swift; sourceTree = "<group>"; };
 		55FD626F97A0B633CB5B3249 /* TalkeyKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TalkeyKit; path = ../Packages/TalkeyKit; sourceTree = SOURCE_ROOT; };
 		6B9EBF9E826666D3EEBBF157 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		7AF99BF09087E6546E698128 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 		B723B86F982494B62E9AC35B /* Talkey.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Talkey.entitlements; sourceTree = "<group>"; };
 		BA1DF05730931C86D68010B9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		D1AB5353EF73455065FB2267 /* RecordingHUD.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingHUD.swift; sourceTree = "<group>"; };
+		E91525042800280A85D8E87B /* Local.xcconfig.example */ = {isa = PBXFileReference; path = Local.xcconfig.example; sourceTree = "<group>"; };
 		F9B1FCD8C732821E017D48DF /* Talkey.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Talkey.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		"TEMP_95B74270-C4ED-4A11-9BE5-4698569F60A8" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -62,10 +63,20 @@
 		D4E941373C29E91E9CEDC701 = {
 			isa = PBXGroup;
 			children = (
+				E072408595AE71E60BB5D4CA /* Config */,
 				FD858B6EB94E315EA1883CA8 /* Packages */,
 				C30ED717F049FEB47707C820 /* Talkey */,
 				9106966CAF08514C177FBA10 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		E072408595AE71E60BB5D4CA /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				E91525042800280A85D8E87B /* Local.xcconfig.example */,
+				7AF99BF09087E6546E698128 /* Signing.xcconfig */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 		FD858B6EB94E315EA1883CA8 /* Packages */ = {
@@ -74,14 +85,6 @@
 				55FD626F97A0B633CB5B3249 /* TalkeyKit */,
 			);
 			name = Packages;
-			sourceTree = "<group>";
-		};
-		"TEMP_EA2290CD-C953-4239-8210-0A97A9D4717B" /* App */ = {
-			isa = PBXGroup;
-			children = (
-				"TEMP_95B74270-C4ED-4A11-9BE5-4698569F60A8" /* Signing.xcconfig */,
-			);
-			path = App;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -171,7 +174,6 @@
 /* Begin XCBuildConfiguration section */
 		2320D2C117A18833DED1A6C8 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_95B74270-C4ED-4A11-9BE5-4698569F60A8" /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ARCHS = arm64;
@@ -230,6 +232,7 @@
 		};
 		30BBB28BF99B5350FFBB54CF /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AF99BF09087E6546E698128 /* Signing.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Talkey/Talkey.entitlements;
@@ -247,7 +250,6 @@
 		};
 		4DEE740C3C87AC9B2E441D66 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_95B74270-C4ED-4A11-9BE5-4698569F60A8" /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ARCHS = arm64;
@@ -313,6 +315,7 @@
 		};
 		F101FFBDCEC695F137C25730 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AF99BF09087E6546E698128 /* Signing.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Talkey/Talkey.entitlements;
