@@ -17,7 +17,7 @@
 		78DE394BBC8DD4E217B39DAC /* SettingsSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38D0BFF3D56E5DA75F673729 /* SettingsSearch.swift */; };
 		7CBC11AD61D983C1F7E5379F /* AppVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = F07418F753DDE812050BBBA6 /* AppVersion.swift */; };
 		8D24CBCD391D184267D1432D /* RecordingHUD.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1AB5353EF73455065FB2267 /* RecordingHUD.swift */; };
-		AB39AF6BA0D6BD06B6308D72 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6B9EBF9E826666D3EEBBF157 /* Assets.xcassets */; };
+		A46A20C08A3DB0AABDB90B2E /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = A4B1856933833909E4C0795F /* AppIcon.icon */; };
 		ADAAC751096B8B322DFFAE5D /* ModelManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DFF9031A00625C265EBAD22 /* ModelManager.swift */; };
 		B235E790721F15B92438E8AD /* VocabularyPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1F042D6557041E0568FEE04 /* VocabularyPane.swift */; };
 		B805D649558CE490AD9F7D8E /* HistoryPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B40A584D77CA295EA149A26 /* HistoryPane.swift */; };
@@ -38,10 +38,10 @@
 		38D0BFF3D56E5DA75F673729 /* SettingsSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSearch.swift; sourceTree = "<group>"; };
 		55FD626F97A0B633CB5B3249 /* TalkeyKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TalkeyKit; path = ../Packages/TalkeyKit; sourceTree = SOURCE_ROOT; };
 		6445666F85732448A7AD5C63 /* AboutPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutPane.swift; sourceTree = "<group>"; };
-		6B9EBF9E826666D3EEBBF157 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		7AF99BF09087E6546E698128 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 		80C1C12A3C6DFCF172E6DAE8 /* HistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryStore.swift; sourceTree = "<group>"; };
 		917B5D3EE5CE5F341CA62EE2 /* ModelsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelsPane.swift; sourceTree = "<group>"; };
+		A4B1856933833909E4C0795F /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		B723B86F982494B62E9AC35B /* Talkey.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Talkey.entitlements; sourceTree = "<group>"; };
 		BA1DF05730931C86D68010B9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		BE5FC1858A9E321057810AB0 /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
@@ -102,8 +102,8 @@
 		C30ED717F049FEB47707C820 /* Talkey */ = {
 			isa = PBXGroup;
 			children = (
+				A4B1856933833909E4C0795F /* AppIcon.icon */,
 				F07418F753DDE812050BBBA6 /* AppVersion.swift */,
-				6B9EBF9E826666D3EEBBF157 /* Assets.xcassets */,
 				0D0CB49B61F9D4294F3E5386 /* DictationController.swift */,
 				BA1DF05730931C86D68010B9 /* Info.plist */,
 				D1AB5353EF73455065FB2267 /* RecordingHUD.swift */,
@@ -207,7 +207,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				AB39AF6BA0D6BD06B6308D72 /* Assets.xcassets in Resources */,
+				A46A20C08A3DB0AABDB90B2E /* AppIcon.icon in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

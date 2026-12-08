@@ -1,0 +1,63 @@
+{
+  "fill-specializations" : [
+    {
+      "value" : {
+        "linear-gradient" : [
+          "display-p3:0.40000,0.41500,0.44000,1.00000",
+          "display-p3:0.13000,0.14000,0.15500,1.00000"
+        ],
+        "orientation" : { "start" : { "x" : 0.5, "y" : 0 }, "stop" : { "x" : 0.5, "y" : 1 } }
+      }
+    },
+    {
+      "appearance" : "dark",
+      "value" : {
+        "linear-gradient" : [
+          "display-p3:0.20000,0.21000,0.22500,1.00000",
+          "display-p3:0.06000,0.06500,0.07500,1.00000"
+        ],
+        "orientation" : { "start" : { "x" : 0.5, "y" : 0 }, "stop" : { "x" : 0.5, "y" : 1 } }
+      }
+    }
+  ],
+  "groups" : [
+    {
+      "name" : "Caret",
+      "layers" : [
+        {
+          "name" : "2-caret",
+          "image-name" : "2-caret.svg",
+          "glass" : true,
+          "fill-specializations" : [
+            { "value" : { "solid" : "display-p3:1.00000,1.00000,1.00000,1.00000" } },
+            { "appearance" : "dark", "value" : { "solid" : "display-p3:0.92000,0.92000,0.93000,1.00000" } }
+          ]
+        }
+      ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
+      "translucency" : { "enabled" : true, "value" : 0.2 },
+      "specular" : true
+    },
+    {
+      "name" : "Wave",
+      "layers" : [
+        {
+          "name" : "1-wave",
+          "image-name" : "1-wave.svg",
+          "glass" : true,
+          "fill-specializations" : [
+            { "value" : { "solid" : "display-p3:1.00000,1.00000,1.00000,1.00000" } },
+            { "appearance" : "dark", "value" : { "solid" : "display-p3:0.80000,0.80000,0.82000,1.00000" } },
+            { "appearance" : "tinted", "value" : { "solid" : "display-p3:0.70000,0.70000,0.70000,1.00000" } }
+          ]
+        }
+      ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
+      "translucency" : { "enabled" : true, "value" : 0.3 },
+      "specular" : true
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : [ "macOS" ]
+  }
+}
