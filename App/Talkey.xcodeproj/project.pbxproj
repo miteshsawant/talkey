@@ -10,9 +10,11 @@
 		14B7DCFA1C40F317E4D0AACC /* TalkeyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24B6B0207A07582CEE146858 /* TalkeyApp.swift */; };
 		2E7B590D6E487AF1D4103B4E /* TalkeyCore in Frameworks */ = {isa = PBXBuildFile; productRef = 2152E3A1FE8C68CC57C98389 /* TalkeyCore */; };
 		AB39AF6BA0D6BD06B6308D72 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6B9EBF9E826666D3EEBBF157 /* Assets.xcassets */; };
+		E2AA916FE8C46D3E6AA31C18 /* DictationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D0CB49B61F9D4294F3E5386 /* DictationController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0D0CB49B61F9D4294F3E5386 /* DictationController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationController.swift; sourceTree = "<group>"; };
 		24B6B0207A07582CEE146858 /* TalkeyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TalkeyApp.swift; sourceTree = "<group>"; };
 		55FD626F97A0B633CB5B3249 /* TalkeyKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TalkeyKit; path = ../Packages/TalkeyKit; sourceTree = SOURCE_ROOT; };
 		6B9EBF9E826666D3EEBBF157 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -45,6 +47,7 @@
 			isa = PBXGroup;
 			children = (
 				6B9EBF9E826666D3EEBBF157 /* Assets.xcassets */,
+				0D0CB49B61F9D4294F3E5386 /* DictationController.swift */,
 				BA1DF05730931C86D68010B9 /* Info.plist */,
 				B723B86F982494B62E9AC35B /* Talkey.entitlements */,
 				24B6B0207A07582CEE146858 /* TalkeyApp.swift */,
@@ -145,6 +148,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E2AA916FE8C46D3E6AA31C18 /* DictationController.swift in Sources */,
 				14B7DCFA1C40F317E4D0AACC /* TalkeyApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
