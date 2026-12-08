@@ -253,7 +253,7 @@ final class DictationController {
 
 /// UserDefaults-backed settings.
 enum AppSettings {
-    private static let defaults = UserDefaults.standard
+    private static var defaults: UserDefaults { .standard }
 
     static var engine: EngineID {
         get { defaults.string(forKey: "engine").flatMap(EngineID.init(rawValue:)) ?? .parakeetV3 }
