@@ -40,6 +40,8 @@ final class DictationController {
         case hidden
         case listening
         case transcribing
+        /// Apple Intelligence is rewriting the transcript.
+        case polishing
         case done
         case error(String)
     }
@@ -72,6 +74,10 @@ final class DictationController {
     /// The streaming engine fed during the current recording, if any.
     private var streamingEngine: (any StreamingTranscriptionEngine)?
     private var monitor: HotkeyMonitor?
+    /// Watches the optional "dictate with cleanup" key.
+    private var cleanupMonitor: HotkeyMonitor?
+    /// Whether the current recording gets an Apple Intelligence pass.
+    private var cleanupThisRecording = false
     private var permissionPoll: Task<Void, Never>?
     private var unloadTimer: Task<Void, Never>?
     private let ducker = AudioDucker()
@@ -104,10 +110,12 @@ final class DictationController {
             _ = settings.hotkey
             _ = settings.engine
             _ = settings.qwenLanguage
+            _ = settings.cleanupHotkey
         } onChange: { [weak self] in
             Task { @MainActor in
                 guard let self else { return }
                 self.monitor?.hotkey = self.settings.hotkey
+                self.updateCleanupMonitor()
                 if self.loadedID != self.settings.engine || self.loadedLanguage != self.settings.qwenLanguage {
                     self.reloadEngine()
                 }
@@ -149,6 +157,23 @@ final class DictationController {
         // then never goes away. Only try once access is granted; the menu offers a button.
         hotkeyActive = hasAccessibility && (monitor?.start() ?? false)
         if !hotkeyActive { pollForAccessibility() }
+        updateCleanupMonitor()
+    }
+
+    /// Starts, retargets or stops the second tap for the cleanup key.
+    private func updateCleanupMonitor() {
+        guard let key = settings.cleanupHotkey, key != settings.hotkey, hotkeyActive else {
+            cleanupMonitor?.stop()
+            cleanupMonitor = nil
+            return
+        }
+        if let cleanupMonitor {
+            cleanupMonitor.hotkey = key
+        } else {
+            let m = HotkeyMonitor(hotkey: key) { [weak self] event in self?.handle(event, cleanup: true) }
+            m.start()
+            cleanupMonitor = m
+        }
     }
 
     /// The event tap can only be created once Accessibility is granted, so retry until it is.
@@ -162,6 +187,7 @@ final class DictationController {
                     self.hasAccessibility = true
                     self.hotkeyActive = self.monitor?.start() ?? false
                     if self.hotkeyActive {
+                        self.updateCleanupMonitor()
                         self.permissionPoll = nil
                         return
                     }
@@ -174,6 +200,8 @@ final class DictationController {
     func setHotkeyPaused(_ paused: Bool) {
         if paused {
             monitor?.stop()
+            cleanupMonitor?.stop()
+            cleanupMonitor = nil
             hotkeyActive = false
         } else {
             startHotkey()
@@ -248,16 +276,22 @@ final class DictationController {
 
     // MARK: Hotkey
 
-    private func handle(_ event: HotkeyMonitor.Event) {
+    private func handle(_ event: HotkeyMonitor.Event, cleanup: Bool = false) {
         switch event {
         case .pressed:
             if state == .recording {
+                // The cleanup key pressed on top of the dictation key (e.g. Right ⌥ then Space): upgrade it.
+                if cleanup, !cleanupThisRecording, settings.mode == .hold, !isLocked {
+                    cleanupThisRecording = true
+                    return
+                }
                 // Toggle mode, or a locked hold: this press ends the recording.
                 if settings.mode == .toggle || isLocked { Task { await finishRecording() } }
                 return
             }
             let isDoubleTap = lastTapRelease.map { Date().timeIntervalSince($0) < 0.4 } ?? false
             pressStarted = Date()
+            cleanupThisRecording = cleanup || settings.cleanupEveryDictation
             beginRecording()
             if settings.mode == .hold, settings.doubleTapToLock, isDoubleTap { isLocked = true }
         case .released:
@@ -430,8 +464,11 @@ final class DictationController {
             TextInserter.deleteBackward(lastInsertedLength)
             lastInsertedLength = 0
             return true
-        case .insert(let text):
+        case .insert(var text):
             guard !text.isEmpty else { return false }
+            if cleanupThisRecording {
+                text = await polish(text)
+            }
             lastTranscript = text
             history.add(text: text, rawText: raw, engine: settings.engine, samples: samples)
             let output = settings.trailingSpace && !text.hasSuffix("\n") ? text + " " : text
@@ -439,6 +476,21 @@ final class DictationController {
                 output, method: settings.pasteMethod, clipboard: settings.clipboard, autoSubmit: settings.autoSubmit)
             lastInsertedLength = output.count
             return true
+        }
+    }
+
+    /// Runs the selected Apple Intelligence prompt. Falls back to the plain text on any failure.
+    private func polish(_ text: String) async -> String {
+        if let reason = AICleanup.unavailableReason {
+            NSLog("Talkey: cleanup skipped: \(reason)")
+            return text
+        }
+        if hudPhase != .hidden { hudPhase = .polishing }
+        do {
+            return try await AICleanup.run(settings.selectedPrompt, on: text)
+        } catch {
+            NSLog("Talkey: cleanup failed: \(error)")
+            return text
         }
     }
 

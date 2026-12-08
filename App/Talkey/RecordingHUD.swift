@@ -148,6 +148,16 @@ struct RecordingHUDView: View {
                     .font(.system(size: 13))
                     .foregroundStyle(.secondary)
             }
+        case .polishing:
+            HStack(spacing: 10) {
+                Image(systemName: "sparkles")
+                    .symbolEffect(.pulse, options: .repeating)
+                    .foregroundStyle(.tint)
+                Text("Polishing").font(.system(size: 14, weight: .semibold))
+                Text(controller.settings.selectedPrompt.name)
+                    .font(.system(size: 13))
+                    .foregroundStyle(.secondary)
+            }
         case .done:
             HStack(spacing: 8) {
                 Image(systemName: "checkmark.circle.fill")

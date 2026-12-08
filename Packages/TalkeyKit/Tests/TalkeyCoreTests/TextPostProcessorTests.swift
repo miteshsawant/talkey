@@ -38,3 +38,19 @@ struct TextPostProcessorTests {
         #expect(TextPostProcessor.levenshtein("", "abc") == 3)
     }
 }
+
+struct CleanupPromptTests {
+    @Test func rendersPlaceholder() {
+        let p = CleanupPrompt(name: "x", instructions: "Fix: ${output}")
+        #expect(p.render("hi") == "Fix: hi")
+    }
+
+    @Test func appendsWithoutPlaceholder() {
+        let p = CleanupPrompt(name: "x", instructions: "Fix this")
+        #expect(p.render("hi") == "Fix this\n\nhi")
+    }
+
+    @Test func defaultsHavePlaceholder() {
+        #expect(CleanupPrompt.defaults.allSatisfy { $0.instructions.contains("${output}") })
+    }
+}

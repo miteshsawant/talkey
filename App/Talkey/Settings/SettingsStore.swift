@@ -53,6 +53,19 @@ final class SettingsStore {
         var seconds: TimeInterval? { self == .never ? nil : TimeInterval(rawValue) }
     }
 
+    // Post process (Apple Intelligence)
+    var cleanupEveryDictation: Bool { didSet { save(cleanupEveryDictation, "cleanupEveryDictation") } }
+    /// A second key that dictates with cleanup, whatever the setting above.
+    var cleanupHotkey: Hotkey? { didSet { save(cleanupHotkey?.storageKey, "cleanupHotkey") } }
+    var cleanupPrompts: [CleanupPrompt] {
+        didSet { defaults.set(try? JSONEncoder().encode(cleanupPrompts), forKey: "cleanupPrompts") }
+    }
+    var selectedPromptID: UUID? { didSet { save(selectedPromptID?.uuidString, "selectedPromptID") } }
+
+    var selectedPrompt: CleanupPrompt {
+        cleanupPrompts.first { $0.id == selectedPromptID } ?? cleanupPrompts.first ?? CleanupPrompt.defaults[0]
+    }
+
     // History
     /// Most recent unstarred dictations to keep. 0 turns history off.
     var historyLimit: Int { didSet { save(historyLimit, "historyLimit") } }
@@ -152,6 +165,13 @@ final class SettingsStore {
         clipboard = value("clipboard", .restore)
         autoSubmit = value("autoSubmit", .off)
         trailingSpace = bool("trailingSpace", true)
+
+        cleanupEveryDictation = bool("cleanupEveryDictation", false)
+        cleanupHotkey = d.string(forKey: "cleanupHotkey").flatMap { Hotkey(storageKey: $0) }
+        cleanupPrompts =
+            d.data(forKey: "cleanupPrompts").flatMap { try? JSONDecoder().decode([CleanupPrompt].self, from: $0) }
+            ?? CleanupPrompt.defaults
+        selectedPromptID = d.string(forKey: "selectedPromptID").flatMap { UUID(uuidString: $0) }
 
         historyLimit = d.object(forKey: "historyLimit") as? Int ?? 100
         saveRecordings = bool("saveRecordings", true)
