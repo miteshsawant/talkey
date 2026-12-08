@@ -18,6 +18,7 @@ struct GeneralPane: View {
                         Button("Grant Access…") { controller.requestAccessibility() }
                             .buttonStyle(.borderedProminent)
                     }
+                    .settingAnchor("general.accessibility")
                 }
             }
 
@@ -27,21 +28,25 @@ struct GeneralPane: View {
                         hotkey: Binding(get: { settings.hotkey }, set: { settings.hotkey = $0 ?? .default }),
                         defaultHotkey: .default, controller: controller)
                 }
+                .settingAnchor("general.hotkey")
                 Picker(selection: $settings.mode) {
                     ForEach(ActivationMode.allCases, id: \.self) { Text($0.displayName).tag($0) }
                 } label: {
                     Text("Behavior")
                 }
+                .settingAnchor("general.mode")
                 if settings.mode == .hold {
                     Toggle(isOn: $settings.doubleTapToLock) {
                         Text("Double-tap to lock")
                         Text("Hands-free until you press the key again")
                     }
+                    .settingAnchor("general.doubleTap")
                 }
                 SettingRow(title: "Cancel", detail: "Stops a recording without inserting anything") {
                     Text("Esc").padding(.horizontal, 8).padding(.vertical, 2)
                         .background(.quaternary, in: .rect(cornerRadius: 5))
                 }
+                .settingAnchor("general.cancel")
                 if settings.hotkey == .modifier(.fn) {
                     Text("Turn off the Fn shortcut for macOS Dictation in System Settings › Keyboard, or both will start.")
                         .font(.callout).foregroundStyle(.secondary)
@@ -56,18 +61,22 @@ struct GeneralPane: View {
                     Text("Microphone")
                     Text("Falls back to the default if unplugged")
                 }
+                .settingAnchor("general.microphone")
                 Picker(selection: $settings.ducking) {
                     ForEach(AudioDucker.Mode.allCases, id: \.self) { Text($0.displayName).tag($0) }
                 } label: {
                     Text("Other audio while recording")
                     Text("Lowers music and videos so you can hear yourself think")
                 }
+                .settingAnchor("general.ducking")
                 Toggle("Start and stop sounds", isOn: $settings.playSounds)
+                    .settingAnchor("general.sounds")
                 if settings.playSounds {
                     Picker("Play sounds on", selection: $settings.soundOutputUID) {
                         Text("System default").tag(String?.none)
                         ForEach(outputs) { Text($0.name).tag(String?.some($0.uid)) }
                     }
+                    .settingAnchor("general.soundOutput")
                 }
             }
         }

@@ -11,20 +11,24 @@ struct AdvancedPane: View {
                     Text("Open at login")
                     Text("Runs quietly in the menu bar")
                 }
+                .settingAnchor("advanced.login")
                 Toggle(isOn: $settings.showMenuBarIcon) {
                     Text("Show menu bar icon")
                     Text("When hidden, open Talkey again from Finder or Spotlight to see Settings")
                 }
+                .settingAnchor("advanced.menuBar")
             }
 
             Section("Overlay") {
                 Picker("While recording", selection: $settings.overlayStyle) {
                     ForEach(SettingsStore.OverlayStyle.allCases, id: \.self) { Text($0.displayName).tag($0) }
                 }
+                .settingAnchor("advanced.overlay")
                 Picker("Position", selection: $settings.overlayPosition) {
                     ForEach(SettingsStore.OverlayPosition.allCases, id: \.self) { Text($0.displayName).tag($0) }
                 }
                 .disabled(settings.overlayStyle == .off)
+                .settingAnchor("advanced.overlayPosition")
             }
 
             Section("Output") {
@@ -34,10 +38,12 @@ struct AdvancedPane: View {
                     Text("Insert text by")
                     Text("Typing is slower but works in apps that block paste")
                 }
+                .settingAnchor("advanced.insert")
                 if settings.pasteMethod == .paste {
                     Picker("Clipboard", selection: $settings.clipboard) {
                         ForEach(TextInserter.ClipboardHandling.allCases, id: \.self) { Text($0.displayName).tag($0) }
                     }
+                    .settingAnchor("advanced.clipboard")
                 }
                 Picker(selection: $settings.autoSubmit) {
                     ForEach(TextInserter.AutoSubmit.allCases, id: \.self) { Text($0.displayName).tag($0) }
@@ -45,7 +51,9 @@ struct AdvancedPane: View {
                     Text("After inserting")
                     Text("Sends the message in chat apps")
                 }
+                .settingAnchor("advanced.autoSubmit")
                 Toggle("Add a space after each dictation", isOn: $settings.trailingSpace)
+                    .settingAnchor("advanced.space")
             }
         }
         .formStyle(.grouped)

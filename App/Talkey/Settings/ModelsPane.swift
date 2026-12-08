@@ -15,6 +15,7 @@ struct ModelsPane: View {
                         use: { settings.engine = id },
                         download: { models.download(id) },
                         delete: { confirmDelete = id })
+                    .settingAnchor("models.\(id.rawValue)")
                 }
             } footer: {
                 Text("Models run entirely on this Mac. Nothing you say leaves it.")
@@ -26,6 +27,7 @@ struct ModelsPane: View {
                         Text("Detect automatically").tag(String?.none)
                         ForEach(EngineID.qwenLanguages, id: \.self) { Text($0).tag(String?.some($0)) }
                     }
+                    .settingAnchor("models.language")
                 }
             }
 
@@ -34,6 +36,7 @@ struct ModelsPane: View {
                     Text("Voice activity detection")
                     Text("Trims silence and ignores recordings with no speech, so nothing made-up gets typed")
                 }
+                .settingAnchor("models.vad")
             }
 
             Section("Memory") {
@@ -43,6 +46,7 @@ struct ModelsPane: View {
                     Text("Unload model when idle")
                     Text("Frees memory; the next dictation takes a second longer to start")
                 }
+                .settingAnchor("models.unload")
             }
         }
         .formStyle(.grouped)

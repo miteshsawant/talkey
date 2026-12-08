@@ -68,6 +68,7 @@ struct HistoryPane: View {
                     .buttonStyle(.borderless)
                     .help("Open the recordings folder")
                 }
+                .settingAnchor("history.list")
             }
 
             Section("Keep") {
@@ -79,13 +80,17 @@ struct HistoryPane: View {
                     Text("History")
                     Text("Starred dictations are always kept")
                 }
+                .settingAnchor("history.limit")
                 Toggle("Save recordings", isOn: $settings.saveRecordings)
+                    .settingAnchor("history.recordings")
                 if settings.saveRecordings {
                     Picker("Delete recordings", selection: $settings.deleteRecordingsAfter) {
                         ForEach(SettingsStore.RecordingRetention.allCases, id: \.self) { Text($0.displayName).tag($0) }
                     }
+                    .settingAnchor("history.deleteRecordings")
                 }
                 Button("Clear History…", role: .destructive) { confirmClear = true }
+                    .settingAnchor("history.clear")
             }
         }
         .formStyle(.grouped)

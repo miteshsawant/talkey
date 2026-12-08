@@ -30,9 +30,11 @@ struct PostProcessPane: View {
                     Text("Clean up every dictation")
                     Text("Rewrites each transcript with Apple Intelligence, on this Mac. Adds a moment before text appears.")
                 }
+                .settingAnchor("postProcess.every")
                 SettingRow(title: "Dictate with cleanup", detail: "A second key that always cleans up, whatever the setting above") {
                     ShortcutRecorder(hotkey: $settings.cleanupHotkey, defaultHotkey: nil, controller: controller)
                 }
+                .settingAnchor("postProcess.hotkey")
             }
             .disabled(unavailable != nil)
 
@@ -43,6 +45,7 @@ struct PostProcessPane: View {
                 )) {
                     ForEach(settings.cleanupPrompts) { Text($0.name).tag($0.id) }
                 }
+                .settingAnchor("postProcess.prompt")
                 if let i = promptIndex {
                     TextField("Name", text: $settings.cleanupPrompts[i].name)
                     VStack(alignment: .leading, spacing: 6) {
@@ -76,6 +79,7 @@ struct PostProcessPane: View {
             Section("Try it") {
                 TextField("Sample text", text: $sample, axis: .vertical)
                     .lineLimit(2...4)
+                    .settingAnchor("postProcess.try")
                 HStack {
                     Button(running ? "Running…" : "Run Prompt") { runSample() }
                         .disabled(running || unavailable != nil || sample.isEmpty)

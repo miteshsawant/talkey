@@ -75,19 +75,6 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .about: .secondary
         }
     }
-
-    /// Words the sidebar search matches, beyond the title.
-    var keywords: [String] {
-        switch self {
-        case .general: ["shortcut", "hotkey", "key", "hold", "toggle", "microphone", "mic", "sound", "audio", "lower", "mute", "double"]
-        case .models: ["parakeet", "nemotron", "qwen", "download", "language", "engine", "delete", "unload", "memory"]
-        case .vocabulary: ["custom", "words", "replace", "filler", "scratch", "new line", "spelling", "names"]
-        case .postProcess: ["apple intelligence", "ai", "cleanup", "prompt", "rewrite", "email", "polish", "format"]
-        case .history: ["recordings", "star", "retry", "playback", "delete", "limit", "transcripts"]
-        case .advanced: ["login", "startup", "menu bar", "icon", "overlay", "hud", "paste", "clipboard", "submit", "enter", "space"]
-        case .about: ["version", "github", "folder", "data"]
-        }
-    }
 }
 
 @MainActor
@@ -95,6 +82,28 @@ enum SettingsPane: String, CaseIterable, Identifiable {
 final class SettingsNavigation {
     static let shared = SettingsNavigation()
     var selection: SettingsPane? = .general
+    /// The setting currently flashing after a search jump.
+    var highlight: String?
+    /// The last search result opened, kept selected in the results list.
+    var lastRevealed: String?
+    private var clearTask: Task<Void, Never>?
+
+    /// Opens the setting's pane, scrolls to it, and highlights it for a moment.
+    func reveal(_ item: SettingItem) {
+        selection = item.pane
+        lastRevealed = item.id
+        highlight = nil
+        clearTask?.cancel()
+        clearTask = Task { [weak self] in
+            // Let the pane appear before scrolling, then hold the highlight briefly.
+            try? await Task.sleep(for: .milliseconds(120))
+            guard !Task.isCancelled else { return }
+            self?.highlight = item.id
+            try? await Task.sleep(for: .seconds(1.8))
+            guard !Task.isCancelled else { return }
+            self?.highlight = nil
+        }
+    }
 }
 
 struct SettingsRootView: View {
@@ -103,32 +112,33 @@ struct SettingsRootView: View {
     @Environment(SettingsNavigation.self) private var navigation
     @State private var search = ""
 
-    private var panes: [SettingsPane] {
-        let q = search.trimmingCharacters(in: .whitespaces).lowercased()
-        guard !q.isEmpty else { return SettingsPane.allCases }
-        return SettingsPane.allCases.filter { pane in
-            pane.title.lowercased().contains(q) || pane.keywords.contains { $0.contains(q) }
-        }
-    }
+    private var query: String { search.trimmingCharacters(in: .whitespaces) }
 
     var body: some View {
         @Bindable var navigation = navigation
         NavigationSplitView {
-            List(panes, selection: $navigation.selection) { pane in
-                Label {
-                    Text(pane.title)
-                } icon: {
-                    Image(systemName: pane.symbol)
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: 20, height: 20)
-                        .background(pane.tint.gradient, in: .rect(cornerRadius: 5))
+            Group {
+                if query.isEmpty {
+                    List(SettingsPane.allCases, selection: $navigation.selection) { pane in
+                        Label {
+                            Text(pane.title)
+                        } icon: {
+                            PaneIcon(pane: pane)
+                        }
+                        .tag(pane)
+                    }
+                } else {
+                    SettingsSearchResults(query: query)
                 }
-                .tag(pane)
             }
-            .searchable(text: $search, placement: .sidebar, prompt: "Search")
+            .searchable(text: $search, placement: .sidebar, prompt: "Search Settings")
+            .onSubmit(of: .search) {
+                if let first = SettingsIndex.search(query).first { navigation.reveal(first) }
+            }
+            .onChange(of: search) { if query.isEmpty { navigation.lastRevealed = nil } }
             .navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 260)
         } detail: {
+            ScrollViewReader { proxy in
             Group {
                 switch navigation.selection ?? .general {
                 case .general: GeneralPane(controller: controller)
@@ -141,6 +151,11 @@ struct SettingsRootView: View {
                 }
             }
             .navigationTitle((navigation.selection ?? .general).title)
+            .onChange(of: navigation.highlight) { _, id in
+                guard let id else { return }
+                withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(id, anchor: .center) }
+            }
+            }
         }
     }
 }
