@@ -9,7 +9,8 @@ format = "ULFO"                 # LZFSE compressed, macOS 10.11+
 filesystem = "APFS"
 files = [app]
 symlinks = {"Applications": "/Applications"}
-hide_extensions = [app_name]
+# No hide_extensions: it writes com.apple.FinderInfo onto the bundle, which breaks
+# `codesign --verify --strict` on the app. Finder hides ".app" by default anyway.
 
 background = defines["background"]  # noqa: F821
 window_rect = ((200, 200), (640, 400))
