@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		03B9BC302743C57E1E0CC187 /* SettingsWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = E276BD8FC7E847E3C927269C /* SettingsWindow.swift */; };
+		0CC7BBB682DB97000E317701 /* PostProcessPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E92744F7C811A1E6233FB06 /* PostProcessPane.swift */; };
 		14B7DCFA1C40F317E4D0AACC /* TalkeyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24B6B0207A07582CEE146858 /* TalkeyApp.swift */; };
 		2B82A109A17ED7842781B4F2 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE5FC1858A9E321057810AB0 /* SettingsStore.swift */; };
 		2E7B590D6E487AF1D4103B4E /* TalkeyCore in Frameworks */ = {isa = PBXBuildFile; productRef = 2152E3A1FE8C68CC57C98389 /* TalkeyCore */; };
@@ -31,6 +32,7 @@
 		0DFF9031A00625C265EBAD22 /* ModelManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelManager.swift; sourceTree = "<group>"; };
 		1B40A584D77CA295EA149A26 /* HistoryPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryPane.swift; sourceTree = "<group>"; };
 		24B6B0207A07582CEE146858 /* TalkeyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TalkeyApp.swift; sourceTree = "<group>"; };
+		2E92744F7C811A1E6233FB06 /* PostProcessPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostProcessPane.swift; sourceTree = "<group>"; };
 		55FD626F97A0B633CB5B3249 /* TalkeyKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TalkeyKit; path = ../Packages/TalkeyKit; sourceTree = SOURCE_ROOT; };
 		6445666F85732448A7AD5C63 /* AboutPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutPane.swift; sourceTree = "<group>"; };
 		6B9EBF9E826666D3EEBBF157 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -67,6 +69,7 @@
 				00477C185EED2798FEFAF3A0 /* GeneralPane.swift */,
 				0DFF9031A00625C265EBAD22 /* ModelManager.swift */,
 				917B5D3EE5CE5F341CA62EE2 /* ModelsPane.swift */,
+				2E92744F7C811A1E6233FB06 /* PostProcessPane.swift */,
 				BE5FC1858A9E321057810AB0 /* SettingsStore.swift */,
 				E276BD8FC7E847E3C927269C /* SettingsWindow.swift */,
 				F1F042D6557041E0568FEE04 /* VocabularyPane.swift */,
@@ -217,6 +220,7 @@
 				E960F7E243FA2F3BA24072E4 /* HistoryStore.swift in Sources */,
 				ADAAC751096B8B322DFFAE5D /* ModelManager.swift in Sources */,
 				F7F7EDB5C49DB04EF70DFAC8 /* ModelsPane.swift in Sources */,
+				0CC7BBB682DB97000E317701 /* PostProcessPane.swift in Sources */,
 				8D24CBCD391D184267D1432D /* RecordingHUD.swift in Sources */,
 				2B82A109A17ED7842781B4F2 /* SettingsStore.swift in Sources */,
 				03B9BC302743C57E1E0CC187 /* SettingsWindow.swift in Sources */,
