@@ -2,7 +2,7 @@ import ArgumentParser
 import Foundation
 import TalkeyCore
 
-extension EngineID: @retroactive ExpressibleByArgument {}
+extension EngineID: ExpressibleByArgument {}
 
 @main
 struct TalkeySpike: AsyncParsableCommand {
