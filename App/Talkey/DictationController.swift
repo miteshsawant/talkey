@@ -2,12 +2,13 @@ import AppKit
 import Observation
 import TalkeyCore
 
-/// Runs the dictation loop: hotkey down → record → hotkey up → transcribe → paste.
+/// Runs the dictation loop: hotkey down → record → hotkey up → transcribe → clean up → insert.
 @MainActor
 @Observable
 final class DictationController {
     enum State: Equatable {
         case loadingModel(Double)
+        /// Ready to record. The model may be unloaded to save memory; it reloads on the next use.
         case ready
         case recording
         case transcribing
@@ -34,10 +35,6 @@ final class DictationController {
         }
     }
 
-    private(set) var state: State = .loadingModel(0)
-    private(set) var lastTranscript = ""
-    /// Live text from a streaming engine while recording.
-    private(set) var partialText = ""
     /// What the floating recording HUD shows.
     enum HUDPhase: Equatable {
         case hidden
@@ -47,55 +44,70 @@ final class DictationController {
         case error(String)
     }
 
+    let settings = SettingsStore.shared
+
+    private(set) var state: State = .loadingModel(0)
     private(set) var hudPhase: HUDPhase = .hidden
+    private(set) var lastTranscript = ""
+    /// Live text from a streaming engine while recording.
+    private(set) var partialText = ""
     /// Recent input levels (0...1), newest last, for the HUD waveform.
     private(set) var levels: [Float] = Array(repeating: 0, count: DictationController.levelCount)
     private(set) var recordingStarted: Date?
+    /// Hands-free: recording continues after the key is released (double-tap to lock).
+    private(set) var isLocked = false
     static let levelCount = 14
 
     private(set) var hasAccessibility = TextInserter.hasAccessibility
     private(set) var hotkeyActive = false
-
-    var engineID: EngineID {
-        didSet {
-            guard engineID != oldValue else { return }
-            AppSettings.engine = engineID
-            Task { await loadEngine() }
-        }
-    }
-    var hotkey: Hotkey {
-        didSet {
-            AppSettings.hotkey = hotkey
-            monitor?.hotkey = hotkey
-        }
-    }
-    var mode: ActivationMode {
-        didSet { AppSettings.mode = mode }
-    }
-    var playSounds: Bool {
-        didSet { AppSettings.playSounds = playSounds }
-    }
+    /// Changes to an `EngineID` while a model downloads from the Models page.
+    private(set) var isEngineLoaded = false
 
     private var engine: (any TranscriptionEngine)?
+    private var loadTask: Task<(any TranscriptionEngine)?, Never>?
     private var recorder: MicrophoneRecorder?
     private var feeder: Task<Void, Error>?
+    /// The streaming engine fed during the current recording, if any.
+    private var streamingEngine: (any StreamingTranscriptionEngine)?
     private var monitor: HotkeyMonitor?
     private var permissionPoll: Task<Void, Never>?
+    private var unloadTimer: Task<Void, Never>?
+    private let ducker = AudioDucker()
+    /// Characters inserted last time, so "scratch that" can remove them.
+    private var lastInsertedLength = 0
+    private var lastTapRelease: Date?
+    private var pressStarted: Date?
 
     /// Clips shorter than this are treated as accidental taps.
     private let minimumDuration: TimeInterval = 0.3
 
-    init() {
-        engineID = AppSettings.engine
-        hotkey = AppSettings.hotkey
-        mode = AppSettings.mode
-        playSounds = AppSettings.playSounds
-    }
+    init() {}
 
     func start() {
         Task { _ = await MicrophoneRecorder.requestAccess() }
         startHotkey()
-        Task { await loadEngine() }
+        observeSettings()
+        reloadEngine()
+    }
+
+    // MARK: Settings
+
+    /// Reacts to settings that need more than a re-read: hotkey and model changes.
+    private func observeSettings() {
+        withObservationTracking {
+            _ = settings.hotkey
+            _ = settings.engine
+            _ = settings.qwenLanguage
+        } onChange: { [weak self] in
+            Task { @MainActor in
+                guard let self else { return }
+                self.monitor?.hotkey = self.settings.hotkey
+                if self.loadedID != self.settings.engine || self.loadedLanguage != self.settings.qwenLanguage {
+                    self.reloadEngine()
+                }
+                self.observeSettings()
+            }
+        }
     }
 
     // MARK: Permissions
@@ -123,7 +135,7 @@ final class DictationController {
     private func startHotkey() {
         hasAccessibility = TextInserter.hasAccessibility
         if monitor == nil {
-            monitor = HotkeyMonitor(hotkey: hotkey) { [weak self] event in
+            monitor = HotkeyMonitor(hotkey: settings.hotkey) { [weak self] event in
                 self?.handle(event)
             }
         }
@@ -152,87 +164,157 @@ final class DictationController {
         }
     }
 
+    /// Pauses the global hotkey, e.g. while the shortcut recorder listens for a new key.
+    func setHotkeyPaused(_ paused: Bool) {
+        if paused {
+            monitor?.stop()
+            hotkeyActive = false
+        } else {
+            startHotkey()
+        }
+    }
+
     // MARK: Engine
 
-    private func loadEngine() async {
-        let id = engineID
-        let engine = EngineFactory.make(id)
-        state = .loadingModel(0)
-        do {
-            try await engine.load { [weak self] fraction in
-                Task { @MainActor in
-                    guard let self, case .loadingModel = self.state else { return }
-                    self.state = .loadingModel(fraction)
+    private var loadedID: EngineID?
+    private var loadedLanguage: String?
+
+    private func reloadEngine() {
+        engine = nil
+        isEngineLoaded = false
+        loadTask?.cancel()
+        loadTask = nil
+        _ = ensureEngine()
+    }
+
+    /// Returns the loading task for the selected engine, starting one if needed.
+    @discardableResult
+    private func ensureEngine() -> Task<(any TranscriptionEngine)?, Never> {
+        if let engine { return Task { () -> (any TranscriptionEngine)? in engine } }
+        if let loadTask { return loadTask }
+
+        let id = settings.engine
+        let language = settings.qwenLanguage
+        let engine = EngineFactory.make(id, language: language)
+        if state != .recording && state != .transcribing { state = .loadingModel(0) }
+
+        let task = Task { [weak self] () -> (any TranscriptionEngine)? in
+            do {
+                try await engine.load { fraction in
+                    Task { @MainActor in
+                        guard let self, case .loadingModel = self.state else { return }
+                        self.state = .loadingModel(fraction)
+                    }
                 }
+            } catch {
+                guard let self, id == self.settings.engine else { return nil }
+                self.loadTask = nil
+                self.state = .error("Couldn't load \(id.displayName): \(error.localizedDescription)")
+                return nil
             }
-            guard id == engineID else { return }  // User switched again while loading.
+            guard let self, id == self.settings.engine, language == self.settings.qwenLanguage else { return nil }
             self.engine = engine
-            state = .ready
-        } catch {
-            guard id == engineID else { return }
-            state = .error("Couldn't load \(id.displayName): \(error.localizedDescription)")
+            self.loadedID = id
+            self.loadedLanguage = language
+            self.isEngineLoaded = true
+            self.loadTask = nil
+            if case .loadingModel = self.state { self.state = .ready }
+            if case .error = self.state { self.state = .ready }
+            self.scheduleUnload()
+            return engine
+        }
+        loadTask = task
+        return task
+    }
+
+    /// Frees the model's memory after the chosen idle time. It reloads on the next dictation.
+    private func scheduleUnload() {
+        unloadTimer?.cancel()
+        let seconds = settings.unloadAfter.rawValue
+        guard seconds > 0 else { return }
+        unloadTimer = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard !Task.isCancelled, let self, self.state == .ready else { return }
+            self.engine = nil
+            self.isEngineLoaded = false
         }
     }
 
     // MARK: Hotkey
 
     private func handle(_ event: HotkeyMonitor.Event) {
-        switch (event, mode) {
-        case (.pressed, .hold):
-            beginRecording()
-        case (.released, .hold):
-            Task { await finishRecording() }
-        case (.pressed, .toggle):
+        switch event {
+        case .pressed:
             if state == .recording {
-                Task { await finishRecording() }
-            } else {
-                beginRecording()
+                // Toggle mode, or a locked hold: this press ends the recording.
+                if settings.mode == .toggle || isLocked { Task { await finishRecording() } }
+                return
             }
-        case (.released, .toggle):
-            break
-        case (.cancelled, _), (.escape, _):
+            let isDoubleTap = lastTapRelease.map { Date().timeIntervalSince($0) < 0.4 } ?? false
+            pressStarted = Date()
+            beginRecording()
+            if settings.mode == .hold, settings.doubleTapToLock, isDoubleTap { isLocked = true }
+        case .released:
+            guard settings.mode == .hold, !isLocked, state == .recording else { return }
+            let held = pressStarted.map { Date().timeIntervalSince($0) } ?? 1
+            lastTapRelease = held < minimumDuration ? Date() : nil
+            Task { await finishRecording() }
+        case .cancelled, .escape:
             cancelRecording()
         }
     }
 
     private func beginRecording() {
-        guard state == .ready, let engine else {
-            if case .loadingModel = state { hudPhase = .error("Still loading \(engineID.displayName)…") }
-            NSSound.beep()
-            Task { @MainActor in
-                try? await Task.sleep(for: .seconds(2))
-                if case .error = self.hudPhase { self.hudPhase = .hidden }
-            }
+        switch state {
+        case .ready, .error: break
+        case .loadingModel:
+            flashError("Still loading \(settings.engine.displayName)…")
+            return
+        default:
             return
         }
-        let recorder = MicrophoneRecorder()
+        guard hasAccessibility else {
+            flashError("Talkey needs Accessibility access. Open the menu to grant it.")
+            return
+        }
+
+        let recorder = MicrophoneRecorder(deviceUID: settings.microphoneUID)
         let chunks: AsyncStream<[Float]>
         do {
             chunks = try recorder.start()
         } catch {
-            state = .error("Microphone error: \(error.localizedDescription)")
+            flashError("Microphone error: \(error.localizedDescription)")
             return
         }
+        unloadTimer?.cancel()
+        // Model unloaded to save memory? Start reloading now; recording doesn't wait for it.
+        let streaming = engine as? any StreamingTranscriptionEngine
+        if engine == nil { ensureEngine() }
+
         self.recorder = recorder
+        streamingEngine = streaming
         partialText = ""
         levels = Array(repeating: 0, count: Self.levelCount)
         recordingStarted = Date()
+        isLocked = false
         state = .recording
-        hudPhase = .listening
+        hudPhase = settings.overlayStyle == .off ? .hidden : .listening
         monitor?.interceptsEscape = true
         sound("Tink")
+        ducker.duck(settings.ducking)
 
         // One consumer reads the mic stream: it drives the waveform and feeds a streaming engine.
-        let streaming = engine as? any StreamingTranscriptionEngine
+        let showLive = settings.overlayStyle == .live
         feeder = Task { [weak self] in
             if let streaming {
                 try await streaming.beginStream { text in
+                    guard showLive else { return }
                     Task { @MainActor in self?.partialText = text }
                 }
             }
             for await chunk in chunks {
                 let level = Self.level(of: chunk)
-                await MainActor.run { self?.pushLevel(level) }
+                self?.pushLevel(level)
                 try await streaming?.append(chunk)
             }
         }
@@ -251,30 +333,37 @@ final class DictationController {
         return min(max((db + 50) / 40, 0), 1)
     }
 
+    private func stopCapture() -> [Float] {
+        let samples = recorder?.stop() ?? []
+        recorder = nil
+        ducker.restore()
+        monitor?.interceptsEscape = false
+        recordingStarted = nil
+        isLocked = false
+        return samples
+    }
+
     private func cancelRecording() {
         guard state == .recording else { return }
-        recorder?.stop()
-        recorder = nil
+        _ = stopCapture()
         feeder?.cancel()
         feeder = nil
+        streamingEngine = nil
         partialText = ""
-        recordingStarted = nil
-        monitor?.interceptsEscape = false
         state = .ready
         hudPhase = .hidden
+        scheduleUnload()
     }
 
     private func finishRecording() async {
-        guard state == .recording, let recorder, let engine else { return }
-        let samples = recorder.stop()
-        self.recorder = nil
-        monitor?.interceptsEscape = false
-        recordingStarted = nil
+        guard state == .recording else { return }
+        let samples = stopCapture()
         let feeder = self.feeder
+        let streaming = streamingEngine
         self.feeder = nil
+        streamingEngine = nil
 
-        let tooShort = Double(samples.count) / talkeySampleRate < minimumDuration
-        if tooShort {
+        if Double(samples.count) / talkeySampleRate < minimumDuration {
             feeder?.cancel()
             partialText = ""
             state = .ready
@@ -283,40 +372,67 @@ final class DictationController {
         }
 
         state = .transcribing
-        hudPhase = .transcribing
+        if hudPhase != .hidden { hudPhase = .transcribing }
         sound("Pop")
 
         do {
+            guard let engine = await ensureEngine().value else {
+                throw TalkeyEngineError.notLoaded(settings.engine)
+            }
             let result: TranscriptionResult
-            if let streaming = engine as? any StreamingTranscriptionEngine {
-                try await feeder?.value
+            if let streaming, let feeder {
+                try await feeder.value
                 result = try await streaming.endStream()
             } else {
                 feeder?.cancel()
                 result = try await engine.transcribe(samples)
             }
             partialText = ""
-            let text = result.text.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !text.isEmpty {
-                lastTranscript = text
-                await TextInserter.insert(text + " ")
-            }
+            let inserted = await deliver(result.text)
             state = .ready
-            hudPhase = text.isEmpty ? .hidden : .done
-            if hudPhase == .done {
-                try? await Task.sleep(for: .milliseconds(700))
-                if hudPhase == .done { hudPhase = .hidden }
+            if hudPhase != .hidden {
+                hudPhase = inserted ? .done : .hidden
+                if inserted {
+                    try? await Task.sleep(for: .milliseconds(700))
+                    if hudPhase == .done { hudPhase = .hidden }
+                }
             }
         } catch {
             partialText = ""
             state = .ready
-            hudPhase = .error("Transcription failed: \(error.localizedDescription)")
-            try? await Task.sleep(for: .seconds(3))
-            if case .error = hudPhase { hudPhase = .hidden }
+            flashError("Transcription failed: \(error.localizedDescription)")
+        }
+        scheduleUnload()
+    }
+
+    /// Cleans up the transcript and inserts it. Returns false if there was nothing to insert.
+    private func deliver(_ raw: String) async -> Bool {
+        switch settings.postProcessor.process(raw) {
+        case .scratchThat:
+            TextInserter.deleteBackward(lastInsertedLength)
+            lastInsertedLength = 0
+            return true
+        case .insert(let text):
+            guard !text.isEmpty else { return false }
+            lastTranscript = text
+            let output = settings.trailingSpace && !text.hasSuffix("\n") ? text + " " : text
+            await TextInserter.insert(
+                output, method: settings.pasteMethod, clipboard: settings.clipboard, autoSubmit: settings.autoSubmit)
+            lastInsertedLength = output.count
+            return true
         }
     }
 
     // MARK: Helpers
+
+    private func flashError(_ message: String) {
+        NSSound.beep()
+        hudPhase = .error(message)
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(3))
+            if case .error = self.hudPhase { self.hudPhase = .hidden }
+        }
+    }
 
     func copyLastTranscript() {
         NSPasteboard.general.clearContents()
@@ -324,29 +440,8 @@ final class DictationController {
     }
 
     private func sound(_ name: String) {
-        guard playSounds else { return }
-        NSSound(named: NSSound.Name(name))?.play()
-    }
-}
-
-/// UserDefaults-backed settings.
-enum AppSettings {
-    private static var defaults: UserDefaults { .standard }
-
-    static var engine: EngineID {
-        get { defaults.string(forKey: "engine").flatMap(EngineID.init(rawValue:)) ?? .parakeetV3 }
-        set { defaults.set(newValue.rawValue, forKey: "engine") }
-    }
-    static var hotkey: Hotkey {
-        get { defaults.string(forKey: "hotkey").flatMap(Hotkey.init(storageKey:)) ?? .default }
-        set { defaults.set(newValue.storageKey, forKey: "hotkey") }
-    }
-    static var mode: ActivationMode {
-        get { defaults.string(forKey: "mode").flatMap(ActivationMode.init(rawValue:)) ?? .hold }
-        set { defaults.set(newValue.rawValue, forKey: "mode") }
-    }
-    static var playSounds: Bool {
-        get { defaults.object(forKey: "playSounds") as? Bool ?? true }
-        set { defaults.set(newValue, forKey: "playSounds") }
+        guard settings.playSounds, let sound = NSSound(named: NSSound.Name(name)) else { return }
+        if let uid = settings.soundOutputUID { sound.playbackDeviceIdentifier = uid }
+        sound.play()
     }
 }

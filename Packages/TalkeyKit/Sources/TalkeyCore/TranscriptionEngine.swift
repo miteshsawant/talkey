@@ -74,11 +74,12 @@ public enum TalkeyEngineError: Error, LocalizedError {
 }
 
 public enum EngineFactory {
-    public static func make(_ id: EngineID) -> any TranscriptionEngine {
+    /// `language`: hint for engines that take one (Qwen3-ASR); nil auto-detects.
+    public static func make(_ id: EngineID, language: String? = nil) -> any TranscriptionEngine {
         switch id {
         case .parakeetV3: ParakeetEngine()
         case .nemotronStreaming: NemotronEngine()
-        case .qwen3ASR: Qwen3Engine()
+        case .qwen3ASR: Qwen3Engine(language: language)
         }
     }
 }

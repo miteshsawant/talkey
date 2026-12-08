@@ -1,4 +1,5 @@
 import AVFoundation
+import AudioToolbox
 import Foundation
 
 /// Captures the default input device and delivers 16 kHz mono Float32 chunks.
@@ -12,7 +13,12 @@ public final class MicrophoneRecorder: @unchecked Sendable {
     private var continuation: AsyncStream<[Float]>.Continuation?
     private var recorded: [Float] = []
 
-    public init() {}
+    private let deviceUID: String?
+
+    /// `deviceUID`: a Core Audio device UID, or nil for the system default input.
+    public init(deviceUID: String? = nil) {
+        self.deviceUID = deviceUID
+    }
 
     /// Asks for microphone access if it has not been decided yet.
     public static func requestAccess() async -> Bool {
@@ -26,6 +32,14 @@ public final class MicrophoneRecorder: @unchecked Sendable {
     /// Starts recording. The returned stream yields 16 kHz mono chunks until `stop()`.
     public func start() throws -> AsyncStream<[Float]> {
         let input = engine.inputNode
+        if let deviceUID, let device = AudioDevices.device(uid: deviceUID, input: true),
+            let unit = input.audioUnit
+        {
+            var id = device.id
+            AudioUnitSetProperty(
+                unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0, &id,
+                UInt32(MemoryLayout<AudioDeviceID>.size))
+        }
         let inputFormat = input.outputFormat(forBus: 0)
         guard let converter = AVAudioConverter(from: inputFormat, to: PCM.format) else {
             throw RecorderError.unsupportedFormat(inputFormat.description)

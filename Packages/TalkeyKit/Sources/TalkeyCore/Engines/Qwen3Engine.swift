@@ -10,7 +10,9 @@ public actor Qwen3Engine: TranscriptionEngine {
     /// `language`: optional hint such as "English" or "Chinese"; nil lets the model detect it.
     public var language: String?
 
-    public init(modelId: String = "aufklarer/Qwen3-ASR-0.6B-MLX-4bit", language: String? = nil) {
+    public static let defaultModelId = "aufklarer/Qwen3-ASR-0.6B-MLX-4bit"
+
+    public init(modelId: String = Qwen3Engine.defaultModelId, language: String? = nil) {
         self.modelId = modelId
         self.language = language
     }

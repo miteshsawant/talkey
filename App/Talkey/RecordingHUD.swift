@@ -57,12 +57,15 @@ final class RecordingHUDController {
         }
     }
 
-    /// Bottom center of the screen that has the mouse, above the Dock.
+    /// Bottom (above the Dock) or top (below the menu bar) center of the screen with the mouse.
     private func position() {
         let mouse = NSEvent.mouseLocation
         let screen = NSScreen.screens.first { $0.frame.contains(mouse) } ?? NSScreen.main
         guard let visible = screen?.visibleFrame else { return }
-        let origin = NSPoint(x: visible.midX - Self.size.width / 2, y: visible.minY + 24)
+        let y = SettingsStore.shared.overlayPosition == .top
+            ? visible.maxY - Self.size.height - 12
+            : visible.minY + 24
+        let origin = NSPoint(x: visible.midX - Self.size.width / 2, y: y)
         panel.setFrame(NSRect(origin: origin, size: Self.size), display: false)
     }
 }
@@ -73,18 +76,21 @@ struct RecordingHUDView: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    private var atTop: Bool { SettingsStore.shared.overlayPosition == .top }
+
     var body: some View {
         VStack {
-            Spacer(minLength: 0)
+            if !atTop { Spacer(minLength: 0) }
             if controller.hudPhase != .hidden {
                 GlassEffectContainer {
                     capsule
                         .glassEffectID("hud", in: glass)
                 }
-                .transition(reduceMotion ? .opacity : .scale(scale: 0.85, anchor: .bottom).combined(with: .opacity))
+                .transition(reduceMotion ? .opacity : .scale(scale: 0.85, anchor: atTop ? .top : .bottom).combined(with: .opacity))
             }
+            if atTop { Spacer(minLength: 0) }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: atTop ? .top : .bottom)
         .animation(reduceMotion ? .easeInOut(duration: 0.15) : .spring(duration: 0.35, bounce: 0.2), value: controller.hudPhase)
         .animation(reduceMotion ? nil : .smooth(duration: 0.2), value: controller.partialText)
     }
@@ -128,7 +134,8 @@ struct RecordingHUDView: View {
                         }
                     }
                     Spacer(minLength: 16)
-                    Text(controller.mode == .hold ? "Release to insert, Esc to cancel" : "Press again to insert, Esc to cancel")
+                    Text(controller.isLocked || controller.settings.mode == .toggle
+                        ? "Press again to insert, Esc to cancel" : "Release to insert, Esc to cancel")
                         .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                 }
@@ -137,7 +144,7 @@ struct RecordingHUDView: View {
             HStack(spacing: 10) {
                 ProgressView().controlSize(.small)
                 Text("Transcribing").font(.system(size: 14, weight: .semibold))
-                Text(controller.engineID.shortName)
+                Text(controller.settings.engine.shortName)
                     .font(.system(size: 13))
                     .foregroundStyle(.secondary)
             }
