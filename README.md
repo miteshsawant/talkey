@@ -2,7 +2,7 @@
 
 Hold a key, talk, release, and clean text appears at the cursor in any Mac app. Fully on-device, using open speech models.
 
-Status: milestone 2 (core loop). Hold Right Option, talk, release, and the text is pasted into the front app.
+**Beta: 0.1.0-beta.1.** Talkey is in beta. Hold Right Option, talk, release, and the text is pasted into the front app. Expect rough edges, and please [report issues](https://github.com/miteshsawant/talkey/issues). See [CHANGELOG.md](CHANGELOG.md).
 
 ## Requirements
 
@@ -59,3 +59,9 @@ xcodebuild -project Talkey.xcodeproj -scheme Talkey -configuration Release \
 `App/Config/Local.xcconfig` is gitignored. Your Team ID is the OU field of your certificate: `security find-certificate -c "Apple Development" -p | openssl x509 -noout -subject`.
 
 Run the app from a fixed location, such as `~/Applications/Talkey.app`. If a grant is stuck from an older build, run `tccutil reset Accessibility com.miteshsawant.talkey` and grant it again.
+
+## Versioning
+
+Talkey stays on 0.x while it's in beta. The app version lives in `App/project.yml` (`MARKETING_VERSION` and `CURRENT_PROJECT_VERSION`), and `TalkeyReleaseChannel: beta` shows the beta label in the menu and About pane. Remove that key for the first stable release.
+
+Releases are tagged `v<version>-beta.<n>`, for example `v0.1.0-beta.1`. Bump `CURRENT_PROJECT_VERSION` for every build you hand out.

@@ -9,6 +9,7 @@ struct TalkeySpike: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "talkey-spike",
         abstract: "Compare Talkey's speech engines on files and the live microphone.",
+        version: "0.1.0-beta.1",
         subcommands: [Transcribe.self, Mic.self, Record.self, Bench.self]
     )
 }
