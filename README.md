@@ -65,3 +65,23 @@ Run the app from a fixed location, such as `~/Applications/Talkey.app`. If a gra
 Talkey stays on 0.x while it's in beta. The app version lives in `App/project.yml` (`MARKETING_VERSION` and `CURRENT_PROJECT_VERSION`), and `TalkeyReleaseChannel: beta` shows the beta label in the menu and About pane. Remove that key for the first stable release.
 
 Releases are tagged `v<version>-beta.<n>`, for example `v0.1.0-beta.1`. Bump `CURRENT_PROJECT_VERSION` for every build you hand out.
+
+## Make a DMG
+
+```sh
+scripts/make-dmg.sh
+```
+
+This builds a signed Release app and writes `build/Talkey-<version>-beta.<build>.dmg`. Opening the DMG shows the usual window where you drag Talkey onto Applications. `--skip-build` packages the last build again. The window layout is in `scripts/dmg/settings.py`, and the background comes from `scripts/dmg/make-background.py`.
+
+### Installing a beta DMG
+
+Beta DMGs are signed with a free Apple Development certificate, not a Developer ID, so Apple hasn't notarized them. The first time you open Talkey from one, macOS blocks it. To allow it:
+
+1. Drag Talkey to Applications and open it once. macOS says it can't verify the app.
+2. Go to System Settings › Privacy & Security, scroll down, and click **Open Anyway** next to Talkey.
+
+Or run `xattr -dr com.apple.quarantine /Applications/Talkey.app` once.
+
+With a paid Developer ID, set `DEVELOPMENT_TEAM` to that team, create a notary profile with `xcrun notarytool store-credentials talkey-notary`, and run `NOTARY_PROFILE=talkey-notary scripts/make-dmg.sh`. The script then notarizes and staples the DMG.
+
