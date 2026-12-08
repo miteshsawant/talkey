@@ -162,10 +162,11 @@ struct RecordingHUDView: View {
 }
 
 /// Liquid Glass normally; a solid capsule when Reduce Transparency is on.
-private struct HUDBackground<S: Shape>: ViewModifier {
+private struct HUDBackground<S: InsettableShape>: ViewModifier {
     let shape: S
     let reduceTransparency: Bool
 
+    @ViewBuilder
     func body(content: Content) -> some View {
         if reduceTransparency {
             content.background(Color(nsColor: .windowBackgroundColor), in: shape)
