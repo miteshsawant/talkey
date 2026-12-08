@@ -41,3 +41,21 @@ cd App
 xcodegen
 open Talkey.xcodeproj
 ```
+
+### Signing (keeps permissions across rebuilds)
+
+By default the app is ad-hoc signed, so it builds without an Apple account. macOS ties Accessibility and Microphone grants to the code signature, and an ad-hoc signature changes on every build, so the grants stop working after a rebuild even though System Settings still shows Talkey switched on.
+
+To avoid that, sign with your own team (a free Personal Team works):
+
+```sh
+cd App
+cp Local.xcconfig.example Local.xcconfig   # then set DEVELOPMENT_TEAM to your Team ID
+xcodegen
+xcodebuild -project Talkey.xcodeproj -scheme Talkey -configuration Release \
+  -destination 'platform=macOS,arch=arm64' -allowProvisioningUpdates build
+```
+
+`Local.xcconfig` is gitignored. Your Team ID is the OU field of your certificate: `security find-certificate -c "Apple Development" -p | openssl x509 -noout -subject`.
+
+Run the app from a fixed location, such as `~/Applications/Talkey.app`. If a grant is stuck from an older build, run `tccutil reset Accessibility com.miteshsawant.talkey` and grant it again.

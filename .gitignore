@@ -8,3 +8,5 @@ Packages/TalkeyKit/Package.resolved.bak
 # Spike recordings stay local (personal voice data)
 recordings/
 spike-results/
+# Personal signing settings (Team ID)
+App/Local.xcconfig
