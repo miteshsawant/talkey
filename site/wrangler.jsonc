@@ -8,7 +8,7 @@
     "directory": "./public"
   },
   "routes": [
-    { "pattern": "talkey.cc", "custom_domain": true, "previews_enabled": true },
+    { "pattern": "talkey.cc", "custom_domain": true },
     { "pattern": "www.talkey.cc", "custom_domain": true }
   ]
 }
