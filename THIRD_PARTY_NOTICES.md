@@ -56,7 +56,7 @@ Copyright holders where the license file names one: WhisperKit (Copyright (c) 20
 
 Notes:
 
-- **swift-sdk** (modelcontextprotocol/swift-sdk): its LICENSE says the project is moving from MIT to Apache-2.0. New contributions are Apache-2.0, older contributions that have not been relicensed stay MIT, and documentation is CC-BY-4.0. Both license texts apply. TODO: verify whether it is actually linked into the Talkey binary and, if so, include its notice text.
+- **swift-sdk** (modelcontextprotocol/swift-sdk): its LICENSE says the project is moving from MIT to Apache-2.0. New contributions are Apache-2.0, older contributions that have not been relicensed stay MIT, and documentation is CC-BY-4.0. It is pulled in only by speech-swift's command-line target (AudioCLILib), which Talkey does not use, so it is not linked into the Talkey app (checked against the release binary). It is listed here because it appears in Package.resolved.
 - "Apache-2.0 with Runtime Library Exception" is the Swift project license: Apache-2.0 plus the exception for compiled binaries.
 - This file does not reproduce full license texts. The Apache-2.0 and MIT texts must accompany binary redistributions in accordance with their terms. TODO: verify whether the DMG should bundle full license texts (for example a Licenses folder or an in-app acknowledgements view).
 
