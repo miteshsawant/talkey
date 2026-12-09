@@ -6,7 +6,6 @@ Hold a key, talk, release, and clean text appears at the cursor in any Mac app. 
 
 ## Screenshots
 
-<!-- Add these images before publishing. -->
 ![Recording overlay](docs/screenshots/overlay.png)
 ![Settings window](docs/screenshots/settings.png)
 
