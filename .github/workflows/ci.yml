@@ -38,4 +38,5 @@ jobs:
         run: |
           xcodegen
           xcodebuild -project Talkey.xcodeproj -scheme Talkey -configuration Debug \
-            -destination 'platform=macOS,arch=arm64' CODE_SIGNING_ALLOWED=NO build
+            -destination 'platform=macOS,arch=arm64' CODE_SIGNING_ALLOWED=NO \
+            -skipPackagePluginValidation -skipMacroValidation build
