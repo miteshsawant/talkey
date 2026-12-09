@@ -58,7 +58,7 @@ Notes:
 
 - **swift-sdk** (modelcontextprotocol/swift-sdk): its LICENSE says the project is moving from MIT to Apache-2.0. New contributions are Apache-2.0, older contributions that have not been relicensed stay MIT, and documentation is CC-BY-4.0. It is pulled in only by speech-swift's command-line target (AudioCLILib), which Talkey does not use, so it is not linked into the Talkey app (checked against the release binary). It is listed here because it appears in Package.resolved.
 - "Apache-2.0 with Runtime Library Exception" is the Swift project license: Apache-2.0 plus the exception for compiled binaries.
-- This file does not reproduce full license texts. The Apache-2.0 and MIT texts must accompany binary redistributions in accordance with their terms. TODO: verify whether the DMG should bundle full license texts (for example a Licenses folder or an in-app acknowledgements view).
+- This file does not reproduce full license texts. The Apache-2.0 and MIT texts must accompany binary redistributions in accordance with their terms. The app bundles them in `Acknowledgements.txt`, opened from Settings > About > Show Licenses. Regenerate it with `python3 scripts/make-acknowledgements.py` after changing package versions.
 
 ## Speech models
 
@@ -74,5 +74,5 @@ Notes:
 
 - The Parakeet and Nemotron repository IDs come from FluidAudio 0.18.5 (`ModelNames.swift`); Talkey selects the 560 ms Nemotron chunk size. The Qwen3 ID is `Qwen3Engine.defaultModelId` in `Packages/TalkeyKit/Sources/TalkeyCore/Engines/Qwen3Engine.swift`.
 - CC-BY-4.0 requires attribution: Parakeet TDT 0.6B v3 is by NVIDIA, converted to Core ML by the FluidInference organization on Hugging Face. Changes were made (format conversion).
-- The NVIDIA Open Model License has its own conditions on use and redistribution. TODO: verify the full terms against how Talkey downloads and uses the model (the model is fetched by the user's machine, not redistributed by this repository).
+- The NVIDIA Open Model License has its own conditions on use and redistribution. Talkey does not redistribute the model: the app downloads it from Hugging Face onto the user's Mac, and its use is governed by that license.
 - The converted repositories' cards match the upstream licenses. If an upstream license changes, update this file.

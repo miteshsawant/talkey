@@ -65,6 +65,8 @@ enum SettingsIndex {
         .init(id: "about.version", title: "Version", pane: .about, keywords: ["beta", "build", "update", "release"]),
         .init(id: "about.feedback", title: "Report an issue", pane: .about, keywords: ["bug", "feedback", "github", "help"]),
         .init(id: "about.data", title: "App data folder", pane: .about, keywords: ["finder", "files", "storage", "application support"]),
+        .init(id: "about.contact", title: "Contact", pane: .about, keywords: ["email", "support", "help", "feedback"]),
+        .init(id: "about.licenses", title: "Open source licenses", pane: .about, keywords: ["acknowledgements", "credits", "third party", "license"]),
     ]
 
     /// Settings matching every word of the query, best matches first.

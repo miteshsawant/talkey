@@ -33,6 +33,10 @@ struct AboutPane: View {
                     }
                     .settingAnchor("about.feedback")
                 }
+                LabeledContent("Contact") {
+                    Link("apps@miteshsawant.com", destination: URL(string: "mailto:apps@miteshsawant.com")!)
+                }
+                .settingAnchor("about.contact")
                 LabeledContent("Source code") {
                     Link("View on GitHub", destination: URL(string: "https://github.com/miteshsawant/talkey")!)
                 }
@@ -48,6 +52,14 @@ struct AboutPane: View {
             Section("Acknowledgments") {
                 Text("Speech recognition by FluidAudio (Parakeet, Nemotron) and speech-swift (Qwen3-ASR). Models from NVIDIA and Alibaba Qwen. Inspired by Handy.")
                     .foregroundStyle(.secondary)
+                LabeledContent("Open source licenses") {
+                    Button("Show Licenses") {
+                        if let url = Bundle.main.url(forResource: "Acknowledgements", withExtension: "txt") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
+                }
+                .settingAnchor("about.licenses")
             }
         }
         .formStyle(.grouped)
