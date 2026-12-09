@@ -1,9 +1,20 @@
 name: CI
 
+# Changes that cannot affect the Swift build skip CI entirely.
 on:
   pull_request:
+    paths-ignore:
+      - 'site/**'
+      - 'design/**'
+      - 'docs/**'
+      - '**/*.md'
   push:
     branches: [main]
+    paths-ignore:
+      - 'site/**'
+      - 'design/**'
+      - 'docs/**'
+      - '**/*.md'
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -14,12 +25,14 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Show toolchain
+        id: toolchain
         run: |
           xcodebuild -version
           swift --version
+          echo "xcode=$(xcodebuild -version | tr -d '\n ' )" >> "$GITHUB_OUTPUT"
 
       # MLX (used by Qwen3-ASR) compiles Metal shaders; newer Xcode versions
       # ship the Metal toolchain as a separate download.
@@ -28,6 +41,22 @@ jobs:
 
       - name: Install XcodeGen
         run: brew install xcodegen
+
+      # Compiled dependencies (MLX and friends) are most of the build time.
+      # Keyed on the lockfile and Xcode version, so they rebuild only when either changes.
+      - name: Cache SwiftPM build
+        uses: actions/cache@v6
+        with:
+          path: Packages/TalkeyKit/.build
+          key: spm-${{ steps.toolchain.outputs.xcode }}-${{ hashFiles('Packages/TalkeyKit/Package.resolved') }}
+          restore-keys: spm-${{ steps.toolchain.outputs.xcode }}-
+
+      - name: Cache Xcode DerivedData
+        uses: actions/cache@v6
+        with:
+          path: App/DerivedData
+          key: dd-${{ steps.toolchain.outputs.xcode }}-${{ hashFiles('Packages/TalkeyKit/Package.resolved') }}
+          restore-keys: dd-${{ steps.toolchain.outputs.xcode }}-
 
       - name: Test TalkeyKit
         working-directory: Packages/TalkeyKit
@@ -38,5 +67,6 @@ jobs:
         run: |
           xcodegen
           xcodebuild -project Talkey.xcodeproj -scheme Talkey -configuration Debug \
-            -destination 'platform=macOS,arch=arm64' CODE_SIGNING_ALLOWED=NO \
+            -destination 'platform=macOS,arch=arm64' -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
             -skipPackagePluginValidation -skipMacroValidation build
