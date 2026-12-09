@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talkey · On-device dictation for the Mac</title>
+<meta name="description" content="Hold a key, talk, let go. Clean text lands at your cursor in any Mac app. The speech models run on your Mac, so nothing you say ever leaves it. Free and open source.">
+<meta name="theme-color" content="#0e0d0c">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://talkey.cc/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://talkey.cc/">
+<meta property="og:title" content="Talkey · On air. Off the cloud.">
+<meta property="og:description" content="Private, on-device dictation for the Mac. Hold a key, talk, let go. Free and open source.">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Tamil&family=Noto+Sans+Bengali&family=Noto+Sans+Telugu&family=Noto+Sans+Gujarati&family=Noto+Sans+Kannada&family=Noto+Sans+Malayalam&family=Noto+Sans+Gurmukhi&display=swap" rel="stylesheet">
+<style>
+:root{--color-studio:#0e0d0c;--color-studio-2:#1b1a18;--color-paper:#f2ede4;--color-onair:#ff3b2f;--font-ui:Inter,system-ui,sans-serif;--font-mono:"Geist Mono",ui-monospace,monospace;--font-brand:"Bricolage Grotesque",system-ui,sans-serif;--pad:clamp(16px,8.33vw,120px)}
+*{margin:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--color-studio);color:var(--color-paper);font-family:var(--font-ui);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img,svg{display:block}
+.mono{font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.red{color:var(--color-onair)}
+.deva{font-family:'Noto Sans Devanagari',sans-serif}
+.m-only{display:none!important}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 28px;border-radius:999px;font-size:16px;font-weight:600;transition:transform .15s ease,box-shadow .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible,a:focus-visible{outline:2px solid var(--color-onair);outline-offset:3px}
+.btn-red{background:var(--color-onair);color:var(--color-studio)}
+.btn-red:hover{box-shadow:0 10px 40px rgba(255,59,47,.45)}
+.btn-line{border:1px solid rgba(242,237,228,.22);color:var(--color-paper)}
+.btn-line:hover{border-color:rgba(242,237,228,.6)}
+.btn-sm{height:42px;padding:0 20px;font-size:14px}
+.ctas{display:flex;gap:14px;align-items:center}
+
+/* motion bits */
+.dot{display:inline-block;flex:none;width:10px;height:10px;border-radius:50%;background:var(--color-onair);animation:pulse 1.8s ease-in-out infinite}
+.dot.s{width:8px;height:8px}
+.caret{display:inline-block;width:.09em;height:.78em;margin-left:.06em;background:var(--color-onair);vertical-align:-.04em;animation:blink 1s steps(1) infinite}
+.bar{display:block;width:5px;border-radius:3px;background:var(--color-onair);transform-origin:bottom;animation:bar 1.1s ease-in-out infinite}
+.bars{display:flex;gap:4px;align-items:flex-end}
+.bars.lite .bar{width:3px;background:var(--color-paper);transform-origin:center}
+.enter{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+.key{animation:press 3.6s cubic-bezier(.5,0,.3,1) infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 6px 1px rgba(255,59,47,.5)}50%{box-shadow:0 0 18px 6px rgba(255,59,47,.85)}}
+@keyframes blink{50%{opacity:0}}
+@keyframes bar{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes press{0%,18%{transform:translateY(0)}26%,74%{transform:translateY(14px)}82%,100%{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* layout */
+.wrap{padding-left:var(--pad);padding-right:var(--pad)}
+.glow{position:absolute;border-radius:50%;pointer-events:none}
+.paper{background:var(--color-paper);color:var(--color-studio)}
+.h2{margin-top:20px;font-family:var(--font-brand);font-weight:700;font-size:88px;line-height:.92;letter-spacing:-.04em}
+.head{position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:48px}
+.lede{max-width:380px;font-size:18px;line-height:1.55;color:rgba(242,237,228,.62)}
+.paper .lede{color:rgba(14,13,12,.62)}
+.nowrap{white-space:nowrap}
+
+/* nav */
+nav{height:88px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(242,237,228,.08)}
+.brand{display:flex;align-items:center;gap:12px}
+.appicon{flex:none;width:36px;height:36px;border-radius:9px;background:linear-gradient(#666a70,#212428);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 1px rgba(255,255,255,.07)}
+.appicon svg{width:100%;height:100%}
+.wordmark{font-family:var(--font-brand);font-size:22px;font-weight:700;letter-spacing:-.02em}
+.beta{margin-left:6px;padding:4px 8px;border:1px solid rgba(242,237,228,.2);border-radius:6px;font-size:10px;color:rgba(242,237,228,.6)}
+.navlinks{display:flex;align-items:center;gap:36px}
+.navlinks a.mono{color:rgba(242,237,228,.6);transition:color .2s}
+.navlinks a.mono:hover{color:var(--color-paper)}
+
+/* hero */
+.hero{position:relative;padding-top:72px;padding-bottom:112px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:40px;align-items:center;overflow:hidden}
+.onair{display:inline-flex;align-items:center;gap:12px;padding:10px 18px 10px 14px;border-radius:10px;border:1px solid rgba(255,59,47,.45);background:rgba(255,59,47,.07)}
+.hero h1{margin-top:36px;font-family:var(--font-brand);font-weight:800;font-size:min(140px,calc(15vw - 76px));line-height:.88;letter-spacing:-.05em;white-space:nowrap}
+.dim{color:rgba(242,237,228,.34)}
+.hero p{margin-top:36px;max-width:540px;font-size:20px;line-height:1.55;color:rgba(242,237,228,.68)}
+.hero .ctas{margin-top:40px}
+.meta{margin-top:28px;font-size:11px;color:rgba(242,237,228,.42)}
+.keywrap{position:relative;display:flex;flex-direction:column;align-items:center;animation-delay:.2s}
+.bigkey{position:relative;width:340px;height:340px}
+.bigkey .base{position:absolute;inset:22px 0 0 0;border-radius:56px;background:#050505;box-shadow:0 60px 90px rgba(0,0,0,.7)}
+.bigkey .cap{position:absolute;inset:0 0 22px 0;border-radius:56px;background:linear-gradient(155deg,#3b3936 0%,#22201e 70%);border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 2px 0 rgba(255,255,255,.1),inset 0 -14px 30px rgba(0,0,0,.45);padding:34px 36px;display:flex;flex-direction:column;justify-content:space-between}
+.row{display:flex;justify-content:space-between;align-items:center}
+.row.end{align-items:flex-end}
+.optword{font-family:var(--font-brand);font-size:30px;font-weight:500;letter-spacing:-.02em}
+.steps{margin-top:36px;display:flex;gap:18px;color:rgba(242,237,228,.45)}
+.steps .sep{color:rgba(242,237,228,.2)}
+
+/* 01 anywhere */
+.s1{padding-top:120px}
+.logos{margin-top:28px;display:flex;gap:26px;align-items:center;opacity:.75}
+.logos img{height:26px;width:26px}
+.stage{margin-top:64px;position:relative;height:460px;border-radius:32px;overflow:hidden;background:radial-gradient(90% 70% at 50% 100%,rgba(255,59,47,.2),rgba(255,59,47,0) 60%),var(--color-studio-2);border:1px solid rgba(242,237,228,.1)}
+.stage::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(242,237,228,.09) 1px,transparent 1px);background-size:22px 22px}
+#pill{position:absolute;left:50%;top:50%;width:min(900px,calc(100% - 48px));transform:translate(-50%,-50%);padding:30px 38px 26px;border-radius:38px;background:rgba(24,22,20,.74);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border:1px solid rgba(242,237,228,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 30px 70px rgba(0,0,0,.55);transition:opacity .35s}
+#live{font-size:30px;line-height:1.35;min-height:82px;letter-spacing:-.01em}
+#live .pend{color:rgba(242,237,228,.42)}
+.pillfoot{margin-top:14px;display:flex;align-items:center;gap:16px}
+.pillfoot .bars{gap:3px;height:24px;align-items:center}
+.pillfoot .bar{height:24px}
+#tm{color:var(--color-paper)}
+#hint{margin-left:auto;font-size:15px;color:rgba(242,237,228,.62);transition:color .3s;text-align:right}
+
+/* 02 cleanup */
+.s2{margin-top:140px;padding-top:140px;padding-bottom:140px}
+.compare{margin-top:72px;display:grid;grid-template-columns:1fr 96px 1fr;align-items:center}
+.said{padding:40px;border-radius:28px;border:1.5px dashed rgba(14,13,12,.22)}
+.said .mono{color:rgba(14,13,12,.5)}
+.said p{margin-top:22px;font-size:27px;line-height:1.5;color:rgba(14,13,12,.82)}
+.said s{text-decoration-color:var(--color-onair);text-decoration-thickness:3px;color:rgba(14,13,12,.35)}
+.scratch{display:inline-block;padding:6px 10px;border-radius:8px;background:var(--color-onair);color:var(--color-paper);font-size:13px;vertical-align:4px}
+.lands{padding:40px;border-radius:28px;background:var(--color-studio);color:var(--color-paper)}
+.lands .mono{color:rgba(242,237,228,.5)}
+.lands p{margin-top:22px;font-family:var(--font-brand);font-size:52px;font-weight:600;line-height:1.05;letter-spacing:-.03em}
+.tags{margin-top:48px;display:flex;flex-wrap:wrap;gap:10px}
+.tags span{padding:12px 16px;border-radius:999px;border:1px solid rgba(14,13,12,.16)}
+
+/* 03 languages */
+.s3{position:relative;padding-top:150px;padding-bottom:150px;overflow:hidden}
+.s3 .lede{max-width:400px}
+.dial{position:relative;margin-top:72px;padding:28px 40px 34px;border-radius:28px;background:var(--color-studio-2);border:1px solid rgba(242,237,228,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.ticks{height:30px;background:repeating-linear-gradient(90deg,rgba(242,237,228,.35) 0 1px,transparent 1px 124.4px),repeating-linear-gradient(90deg,rgba(242,237,228,.14) 0 1px,transparent 1px 12.44px);background-size:100% 30px,100% 14px;background-repeat:no-repeat;background-position:0 0,0 16px}
+.needle{position:absolute;left:50px;top:14px;bottom:14px;width:3px;border-radius:2px;background:var(--color-onair);box-shadow:0 0 18px 3px rgba(255,59,47,.7)}
+.stations{margin-top:22px;display:grid;grid-template-columns:repeat(9,1fr)}
+.st{padding-left:14px;opacity:.42}
+.st b{display:block;font-weight:400;font-size:26px;line-height:1.45}
+.st.live{padding-left:26px;opacity:1}
+.st.live b{font-family:'Noto Sans Devanagari';font-size:30px;font-weight:600;line-height:1.3}
+.st .mono{font-size:11px}
+.st .name{margin-top:8px}
+.badge{margin-top:14px;display:inline-block;padding:4px 8px;border-radius:5px;font-size:10px!important;border:1px solid rgba(242,237,228,.4)}
+.badge.on{border:0;background:var(--color-onair);color:var(--color-studio);font-weight:500}
+.sample{position:relative;margin-top:72px;display:flex;justify-content:space-between;align-items:flex-end;gap:48px}
+.sample .big{font-size:76px;font-weight:600;line-height:1.25;letter-spacing:-.01em}
+.sample .tr{margin-top:16px;color:rgba(242,237,228,.45)}
+.note{max-width:300px;font-size:11px;line-height:1.8;color:rgba(242,237,228,.45);text-align:right}
+/* mobile language card */
+.livecard{position:relative;margin-top:28px;padding:22px;border-radius:20px;background:var(--color-studio-2);border:1px solid rgba(242,237,228,.1)}
+.livecard .needle{left:22px;top:16px;bottom:16px;box-shadow:0 0 14px 3px rgba(255,59,47,.7)}
+.livecard .in{padding-left:22px;display:flex;justify-content:space-between;align-items:center}
+.livecard b{display:block;font-family:'Noto Sans Devanagari';font-size:40px;font-weight:600;line-height:1.3}
+.chips{margin-top:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.chip{padding:14px 12px;border-radius:14px;border:1px solid rgba(242,237,228,.12);opacity:.45}
+.chip b{display:block;font-weight:400;font-size:22px;line-height:1.4}
+.chip .mono{font-size:10px}
+
+/* 04 engines */
+.s4{padding-bottom:150px}
+.s4 .lede{max-width:400px}
+.cards{margin-top:72px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{padding:32px;border-radius:28px;background:var(--color-studio-2);border:1px solid rgba(242,237,228,.1)}
+.card .ch{color:rgba(242,237,228,.5)}
+.offdot{width:8px;height:8px;border-radius:50%;background:rgba(242,237,228,.25)}
+.card .name{margin-top:28px;font-family:var(--font-brand);font-size:46px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.card .viz{margin-top:28px;height:64px;display:flex;align-items:flex-end}
+.card .viz.bars{gap:5px}
+.card .viz .bar{height:64px}
+.card .spec{margin-top:28px;font-size:11px;line-height:2.1;color:rgba(242,237,228,.6);border-top:1px solid rgba(242,237,228,.1);padding-top:20px}
+.elist{margin-top:28px;border-top:1px solid rgba(242,237,228,.12)}
+.elist div{padding:18px 0;border-bottom:1px solid rgba(242,237,228,.12);display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.elist b{font-family:var(--font-brand);font-size:28px;font-weight:700}
+.elist .mono{font-size:10px;color:rgba(242,237,228,.55);text-align:right}
+
+/* 05 yours */
+.s5{padding-top:140px;padding-bottom:140px;display:grid;grid-template-columns:7fr 5fr;gap:80px;align-items:center}
+.collage{position:relative;height:580px}
+.panel{position:absolute;padding:24px;border-radius:24px}
+.panel.dark{background:var(--color-studio);color:var(--color-paper);box-shadow:0 30px 60px rgba(14,13,12,.28)}
+.panel.light{background:#fffdf8;border:1px solid rgba(14,13,12,.08);box-shadow:0 30px 60px rgba(14,13,12,.16)}
+.panel .lbl{font-size:10px}
+.panel.dark .lbl{color:rgba(242,237,228,.5)}
+.panel.light .lbl{color:rgba(14,13,12,.45)}
+.minikey{position:relative;width:62px;height:62px;flex:none}
+.minikey .b{position:absolute;inset:6px 0 0;border-radius:15px;background:#050505}
+.minikey .c{position:absolute;inset:0 0 6px;border-radius:15px;background:linear-gradient(155deg,#3b3936,#22201e 70%);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center}
+.keyname{font-family:var(--font-brand);font-size:24px;font-weight:700;letter-spacing:-.02em}
+.keysub{margin-top:2px;font-size:13px;color:rgba(242,237,228,.55)}
+.seg{margin-top:22px;display:flex;padding:4px;border-radius:999px;background:rgba(242,237,228,.08);font-size:13px;font-weight:500}
+.seg span{flex:1;height:34px;display:flex;align-items:center;justify-content:center;color:rgba(242,237,228,.65)}
+.seg span.on{border-radius:999px;background:var(--color-onair);color:var(--color-studio)}
+.seg span.w{flex:1.4}
+.radio{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid rgba(14,13,12,.08)}
+.radio:last-child{border-bottom:0}
+.radio i{width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(14,13,12,.3)}
+.radio i.on{border:5px solid var(--color-onair)}
+.radio b{font-size:15px;font-weight:600}
+.radio .mono{margin-left:auto;font-size:9px;color:rgba(14,13,12,.45)}
+.pills{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+.pills span{padding:6px 12px;border-radius:999px;border:1px solid rgba(14,13,12,.15)}
+.repl{margin-top:16px;display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:13px}
+.repl span{padding:6px 10px;border-radius:8px;background:rgba(14,13,12,.06)}
+.repl .old{color:rgba(14,13,12,.5);text-decoration:line-through;text-decoration-color:var(--color-onair)}
+.toggle{margin-top:16px;padding-top:14px;border-top:1px solid rgba(14,13,12,.08);display:flex;align-items:center;justify-content:space-between;font-size:14px}
+.toggle span{width:40px;height:24px;border-radius:999px;background:var(--color-onair);padding:3px;display:flex;justify-content:flex-end}
+.toggle i{width:18px;height:18px;border-radius:50%;background:#fff}
+.hist{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(242,237,228,.08);font-size:13px}
+.hist:last-child{border-bottom:0}
+.play{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid rgba(242,237,228,.3);display:flex;align-items:center;justify-content:center}
+.play.on{background:var(--color-paper);border:0}
+.hist .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist .mono{font-size:10px;color:rgba(242,237,228,.45)}
+.s5 .h2{font-size:72px;line-height:.94}
+.rules{margin-top:40px;border-top:1px solid rgba(14,13,12,.14)}
+.rules div{display:flex;gap:20px;padding:18px 0;border-bottom:1px solid rgba(14,13,12,.14);font-size:17px}
+.rules .mono{flex:none;width:28px;color:rgba(14,13,12,.4);padding-top:3px}
+.keycard{padding:22px;border-radius:20px;background:var(--color-studio);color:var(--color-paper)}
+.keycard .seg span.w{flex:1.5}
+
+/* outro */
+.outro{position:relative;padding-top:170px;text-align:center;overflow:hidden}
+.bigicon{margin:0 auto 40px;width:132px;height:132px;border-radius:30px;background:linear-gradient(#666a70,#212428);box-shadow:inset 0 2px 0 rgba(255,255,255,.22),0 0 0 1px rgba(255,255,255,.08),0 40px 80px rgba(0,0,0,.6),0 0 90px rgba(255,59,47,.25)}
+.bigicon svg{width:100%;height:100%}
+.outro h2{margin-top:28px;font-family:var(--font-brand);font-weight:800;font-size:clamp(54px,10.4vw,150px);line-height:.88;letter-spacing:-.05em}
+.outro p{margin:36px auto 0;max-width:520px;font-size:19px;line-height:1.55;color:rgba(242,237,228,.62)}
+.outro .ctas{margin-top:40px;justify-content:center}
+footer{position:relative;margin-top:150px;padding:32px 0 44px;border-top:1px solid rgba(242,237,228,.1);display:flex;justify-content:space-between;gap:24px;text-align:left}
+footer .l{color:rgba(242,237,228,.45)}
+footer .r{display:flex;gap:28px;color:rgba(242,237,228,.6)}
+footer a:hover{color:var(--color-paper)}
+
+/* ---------- tablet ---------- */
+@media (max-width:1180px){
+  .navlinks{gap:24px}
+  .hero{grid-template-columns:minmax(0,1fr);gap:64px}
+  .hero h1{font-size:min(140px,14.3vw)}
+  .h2{font-size:72px}
+  .head{flex-direction:column;align-items:flex-start;gap:28px}
+  .lede,.s3 .lede,.s4 .lede{max-width:600px}
+  .dial,.sample{display:none!important}
+  .lang-m{display:block!important}
+  .cards{grid-template-columns:1fr}
+  .s5{grid-template-columns:1fr;gap:48px}
+  .collage{display:none}
+  .yours-m{display:block!important}
+  .compare{grid-template-columns:1fr;gap:12px}
+  .compare>svg{transform:rotate(90deg);margin:0 auto}
+}
+@media (max-width:900px){
+  .navlinks a.mono{display:none}
+}
+
+/* ---------- mobile (matches the 390px frame) ---------- */
+@media (max-width:720px){
+  :root{--pad:16px}
+  .d-only{display:none!important}
+  .m-only{display:block!important}
+  .mono{font-size:11px}
+  nav{height:64px}
+  .appicon{width:32px;height:32px;border-radius:8px}
+  .brand{gap:10px}
+  .wordmark{font-size:20px}
+  .beta{display:none}
+  .btn{height:54px}
+  .btn-sm{height:38px;padding:0 16px;font-size:13px}
+  .ctas{display:grid;gap:10px}
+  .ctas .btn{width:100%}
+
+  .hero{padding-top:40px;padding-bottom:72px;gap:48px}
+  .hero .glow{right:-180px!important;top:200px!important;width:480px!important;height:480px!important}
+  .onair{gap:10px;padding:8px 14px 8px 12px;border-radius:9px}
+  .onair .dot{width:8px;height:8px}
+  .hero h1{margin-top:28px;font-size:min(78px,15.6vw)}
+  .hero p{margin-top:24px;font-size:17px}
+  .hero .ctas{margin-top:28px}
+  .meta{margin-top:18px;font-size:10px}
+  .bigkey{width:200px;height:200px}
+  .bigkey .base{inset:14px 0 0;border-radius:36px}
+  .bigkey .cap{inset:0 0 14px;border-radius:36px;padding:20px 22px}
+  .bigkey .cap svg{width:74px;height:52px}
+  .bigkey .row .mono{font-size:9px}
+  .bigkey .row .dot{width:6px;height:6px}
+  .optword{font-size:19px}
+  .bigkey .bars{gap:3px;height:20px!important}
+  .bigkey .bar{width:4px;height:20px!important}
+  .bigkey .bar:last-child{display:none}
+  .steps{margin-top:24px}
+
+  .h2{margin-top:14px;font-size:52px}
+  .head{gap:18px}
+  .lede{font-size:16px}
+  .s1{padding-top:0;padding-bottom:72px}
+  .logos{display:none}
+  .stage{margin-top:28px;height:240px;border-radius:22px;background:radial-gradient(100% 70% at 50% 100%,rgba(255,59,47,.22),rgba(255,59,47,0) 60%),var(--color-studio-2)}
+  .stage::before{background-size:18px 18px}
+  #pill{width:calc(100% - 24px);padding:18px 18px 14px;border-radius:22px;background:rgba(24,22,20,.78)}
+  #live{font-size:18px;line-height:1.4;min-height:76px}
+  .pillfoot{margin-top:10px;gap:10px}
+  .pillfoot .dot{width:7px;height:7px}
+  .pillfoot .bars{gap:2px;height:16px}
+  .pillfoot .bar{width:2px;height:16px}
+  .pillfoot .bar:nth-child(n+8){display:none}
+  #tm{font-size:10px}
+  #hint{font-size:11px;color:rgba(242,237,228,.6)}
+
+  .s2{margin-top:0;padding-top:72px;padding-bottom:72px}
+  .compare{margin-top:28px}
+  .compare>svg{display:none}
+  .said,.lands{padding:22px;border-radius:20px}
+  .said p{margin-top:14px;font-size:19px;line-height:1.55}
+  .said s{text-decoration-thickness:2px}
+  .scratch{padding:4px 8px;border-radius:6px;font-size:10px;vertical-align:2px}
+  .lands p{margin-top:14px;font-size:32px}
+  .tags{display:none}
+
+  .s3{padding-top:72px;padding-bottom:72px}
+  .s3 .glow{display:none}
+  .chips{grid-template-columns:1fr 1fr}
+
+  .s4{padding-bottom:72px}
+  .cards{display:none}
+
+  .s5{padding-top:72px;padding-bottom:72px;gap:28px}
+  .s5 .h2{font-size:52px}
+  .rules{margin-top:28px}
+  .rules div{font-size:16px}
+  .keycard{padding:22px}
+  .minikey{width:52px;height:52px}
+  .keyname{font-size:21px}
+
+  .outro{padding-top:72px}
+  .bigicon{display:none}
+  .outro h2{font-size:min(54px,12.6vw);line-height:.9;white-space:nowrap}
+  .outro .ctas{justify-content:stretch}
+  .s2 .lede,.s4 .lede{display:none}
+  .outro p{margin-top:20px;font-size:16px}
+  .outro .ctas{margin-top:28px}
+  footer{margin-top:64px;padding:24px 0 36px;flex-direction:column;gap:12px;font-size:10px}
+  footer .r{flex-wrap:wrap;gap:8px 20px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 1024 1024"><circle cx="268.6" cy="512" r="27"/><rect x="329.5" y="417.4" width="54.1" height="189.3" rx="27"/><rect x="417.4" y="336.2" width="54.1" height="351.5" rx="27"/><rect x="505.2" y="430.9" width="54.1" height="162.2" rx="27"/><rect x="647.2" y="282.2" width="54.1" height="459.7" rx="27"/><rect x="586.4" y="282.2" width="175.8" height="54.1" rx="27"/><rect x="586.4" y="687.8" width="175.8" height="54.1" rx="27"/></symbol>
+</svg>
+
+<nav class="wrap">
+  <a class="brand" href="/" aria-label="Talkey home"><span class="appicon"><svg fill="#fff"><use href="#logo"/></svg></span><span class="wordmark">talkey</span><span class="mono beta">Beta</span></a>
+  <div class="navlinks">
+    <a class="mono" href="#how">How it works</a>
+    <a class="mono" href="#languages">Languages</a>
+    <a class="mono" href="#engines">Engines</a>
+    <a class="mono" href="https://github.com/miteshsawant/talkey">GitHub</a>
+    <a class="btn btn-red btn-sm" href="https://github.com/miteshsawant/talkey/releases">Download</a>
+  </div>
+</nav>
+
+<main>
+<section class="hero wrap">
+  <div class="glow" style="right:-120px;top:40px;width:760px;height:760px;background:radial-gradient(circle,rgba(255,59,47,.22),rgba(255,59,47,0) 62%)"></div>
+  <div class="enter" style="position:relative">
+    <div class="onair"><span class="dot"></span><span class="mono red" style="font-weight:500">On air</span><span class="mono d-only" style="color:rgba(242,237,228,.5)">Hold Right Option to go live</span></div>
+    <h1>On air.<br>Off the <span class="dim">cloud.</span><span class="caret"></span></h1>
+    <p class="d-only">Hold a key, talk, let go. Clean text lands at your cursor in any Mac app. The speech models run on your Mac, so nothing you say ever leaves it.</p>
+    <p class="m-only">Hold a key, talk, let go. Clean text lands at your cursor in any Mac app, and nothing you say leaves your Mac.</p>
+    <div class="ctas"><a class="btn btn-red" href="https://github.com/miteshsawant/talkey/releases">Download for Mac</a><a class="btn btn-line" href="https://github.com/miteshsawant/talkey">Star on GitHub</a></div>
+    <div class="mono meta">Free &amp; open source · macOS 26+ · Apple Silicon · v0.1.0-beta.1</div>
+  </div>
+  <div class="keywrap enter" aria-hidden="true">
+    <div class="bigkey">
+      <div class="base"></div>
+      <div class="cap key">
+        <div class="row"><span class="mono" style="color:rgba(242,237,228,.55)">Right</span><span class="dot s"></span></div>
+        <svg viewBox="0 0 100 70" width="132" height="92" fill="none" stroke="#f2ede4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h26l34 46h28M62 12h32"/></svg>
+        <div class="row end"><span class="optword">option</span><div class="bars" style="height:34px"><i class="bar" style="height:34px;animation-delay:-.1s"></i><i class="bar" style="height:34px;animation-delay:-.5s"></i><i class="bar" style="height:34px;animation-delay:-.3s"></i><i class="bar" style="height:34px;animation-delay:-.8s"></i><i class="bar" style="height:34px;animation-delay:-.2s"></i></div></div>
+      </div>
+    </div>
+    <div class="mono steps"><span>Hold</span><span class="sep">—</span><span style="color:var(--color-paper)">Talk</span><span class="sep">—</span><span>Release</span></div>
+  </div>
+</section>
+
+<section class="s1 wrap" id="how">
+  <div class="head">
+    <div><div class="mono red">01 · Anywhere</div><h2 class="h2">Anywhere there’s<br class="d-only">  a cursor.</h2></div>
+    <div class="d-only" style="max-width:380px"><p class="lede">Slack threads, Notion docs, commit messages, the search bar. If you can type there, you can talk there.</p>
+      <div class="logos"><img src="/icons/slack.svg" alt="Slack"><img src="/icons/notion.svg" alt="Notion"><img src="/icons/linear.svg" alt="Linear"><img src="/icons/gmail.svg" alt="Gmail"><img src="/icons/github.svg" alt="GitHub"><img src="/icons/obsidian.svg" alt="Obsidian"><img src="/icons/whatsapp.svg" alt="WhatsApp"></div></div>
+  </div>
+  <div class="stage" aria-label="Demo of Talkey's dictation overlay turning rambling speech into clean text">
+    <div id="pill">
+      <div id="live" aria-live="off">So um, let’s move the design review to Thursday <span class="pend">and invite</span></div>
+      <div class="pillfoot"><span class="dot"></span><div class="bars lite"><i class="bar" style="animation-delay:-.1s"></i><i class="bar" style="animation-delay:-.6s"></i><i class="bar" style="animation-delay:-.3s"></i><i class="bar" style="animation-delay:-.9s"></i><i class="bar" style="animation-delay:-.2s"></i><i class="bar" style="animation-delay:-.7s"></i><i class="bar" style="animation-delay:-.4s"></i><i class="bar" style="animation-delay:-.8s"></i><i class="bar" style="animation-delay:-.5s"></i><i class="bar" style="animation-delay:-.15s"></i></div><span id="tm" class="mono">0:05</span><span id="hint">Release to insert · Esc to cancel</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="s2 paper wrap">
+  <div class="head"><div><div class="mono red">02 · Cleanup</div><h2 class="h2">You ramble.<br>It edits.</h2></div><p class="lede">Fillers go, your custom words and replacements come in, and spoken commands do what they say. Apple Intelligence can polish it further, if you want.</p></div>
+  <div class="compare">
+    <div class="said"><div class="mono">What you said</div><p><s>Um, so basically</s> the deck is, <s>like,</s> <s>ready for Thursday.</s> <span class="mono scratch">Scratch that</span> Ready for Friday.</p></div>
+    <svg viewBox="0 0 96 24" width="96" height="24" fill="none" stroke="#ff3b2f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 12h60M66 4l10 8-10 8"/></svg>
+    <div class="lands"><div class="mono">What lands</div><p>The deck is ready for Friday.<span class="caret"></span></p></div>
+  </div>
+  <div class="tags"><span class="mono">Filler removal</span><span class="mono">Custom words</span><span class="mono">Replacements</span><span class="mono">“Scratch that”</span><span class="mono">Apple Intelligence polish · optional</span><span class="mono">History with playback</span></div>
+</section>
+
+<section class="s3 wrap" id="languages">
+  <div class="glow" style="left:-200px;top:180px;width:700px;height:700px;background:radial-gradient(circle,rgba(255,59,47,.16),rgba(255,59,47,0) 62%)"></div>
+  <div class="head">
+    <div><div style="display:flex;align-items:center;gap:10px"><span class="dot s"></span><span class="mono red">03 · Now tuned in</span></div><h2 class="h2">Indian languages,<br class="d-only"> <span class="nowrap">on‑device.</span></h2></div>
+    <p class="lede d-only">Dictate privately on your Mac, with the audio never leaving the device. Hindi works today on the Qwen3-ASR engine. More languages are further up the dial.</p>
+    <p class="lede m-only">Dictate privately on your Mac. Hindi works today on the Qwen3-ASR engine, and the audio never leaves the device.</p>
+  </div>
+  <div class="dial">
+    <div class="ticks"></div>
+    <div class="needle"></div>
+    <div class="stations">
+      <div class="st live"><b lang="hi">हिन्दी</b><div class="mono name">Hindi</div><div class="mono badge on">Live</div></div>
+      <div class="st"><b lang="ta" style="font-family:'Noto Sans Tamil'">தமிழ்</b><div class="mono name">Tamil</div><div class="mono badge">Soon</div></div>
+      <div class="st"><b lang="bn" style="font-family:'Noto Sans Bengali'">বাংলা</b><div class="mono name">Bengali</div><div class="mono badge">Soon</div></div>
+      <div class="st"><b lang="mr" class="deva">मराठी</b><div class="mono name">Marathi</div><div class="mono badge">Soon</div></div>
+      <div class="st"><b lang="te" style="font-family:'Noto Sans Telugu'">తెలుగు</b><div class="mono name">Telugu</div><div class="mono badge">Soon</div></div>
+      <div class="st"><b lang="gu" style="font-family:'Noto Sans Gujarati'">ગુજરાતી</b><div class="mono name">Gujarati</div><div class="mono badge">Soon</div></div>
+      <div class="st"><b lang="kn" style="font-family:'Noto Sans Kannada'">ಕನ್ನಡ</b><div class="mono name">Kannada</div><div class="mono badge">Soon</div></div>
+      <div class="st"><b lang="ml" style="font-family:'Noto Sans Malayalam'">മലയാളം</b><div class="mono name">Malayalam</div><div class="mono badge">Soon</div></div>
+      <div class="st"><b lang="pa" style="font-family:'Noto Sans Gurmukhi'">ਪੰਜਾਬੀ</b><div class="mono name">Punjabi</div><div class="mono badge">Soon</div></div>
+    </div>
+  </div>
+  <div class="sample">
+    <div><div class="big deva" lang="hi">कल सुबह दस बजे <span class="dim">मिलते हैं</span><span class="caret"></span></div><div class="mono tr">“Let’s meet at ten tomorrow morning.”</div></div>
+    <p class="mono note">Tamil, Bengali, Marathi, Telugu and the other major Indian languages are in evaluation. Not in the app yet.</p>
+  </div>
+  <div class="lang-m" style="display:none">
+    <div class="livecard"><div class="needle"></div><div class="in"><div><b lang="hi">हिन्दी</b><div class="mono" style="margin-top:4px">Hindi</div></div><span class="mono badge on" style="margin-top:0;padding:5px 9px">Live</span></div></div>
+    <div class="mono" style="margin-top:24px;color:rgba(242,237,228,.5)">Coming soon</div>
+    <div class="chips">
+      <div class="chip"><b lang="ta" style="font-family:'Noto Sans Tamil'">தமிழ்</b><span class="mono">Tamil</span></div>
+      <div class="chip"><b lang="bn" style="font-family:'Noto Sans Bengali'">বাংলা</b><span class="mono">Bengali</span></div>
+      <div class="chip"><b lang="mr" class="deva">मराठी</b><span class="mono">Marathi</span></div>
+      <div class="chip"><b lang="te" style="font-family:'Noto Sans Telugu'">తెలుగు</b><span class="mono">Telugu</span></div>
+      <div class="chip"><b lang="gu" style="font-family:'Noto Sans Gujarati'">ગુજરાતી</b><span class="mono">Gujarati</span></div>
+      <div class="chip"><b lang="kn" style="font-family:'Noto Sans Kannada'">ಕನ್ನಡ</b><span class="mono">Kannada</span></div>
+      <div class="chip"><b lang="ml" style="font-family:'Noto Sans Malayalam'">മലയാളം</b><span class="mono">Malayalam</span></div>
+      <div class="chip"><b lang="pa" style="font-family:'Noto Sans Gurmukhi'">ਪੰਜਾਬੀ</b><span class="mono">Punjabi</span></div>
+    </div>
+    <p class="mono" style="margin-top:16px;font-size:10px;line-height:1.8;color:rgba(242,237,228,.45)">These and the other major Indian languages are in evaluation. Not in the app yet.</p>
+  </div>
+</section>
+
+<section class="s4 wrap" id="engines">
+  <div class="head"><div><div class="mono red">04 · Engines</div><h2 class="h2">Three engines.<br>Zero servers.</h2></div><p class="lede">Open speech models, picked in Settings. They download from Hugging Face once. After that, everything happens on your Mac.</p></div>
+  <div class="cards">
+    <div class="card"><div class="row"><span class="mono ch">Ch 01 · Default</span><span class="dot s"></span></div><div class="name">Parakeet</div><div class="viz bars" aria-hidden="true"><i class="bar" style="animation-delay:-.2s"></i><i class="bar" style="animation-delay:-.7s"></i><i class="bar" style="animation-delay:-.4s"></i><i class="bar" style="animation-delay:-.9s"></i><i class="bar" style="animation-delay:-.1s"></i><i class="bar" style="animation-delay:-.6s"></i><i class="bar" style="animation-delay:-.3s"></i><i class="bar" style="animation-delay:-.8s"></i><i class="bar" style="animation-delay:-.5s"></i><i class="bar" style="animation-delay:-.15s"></i></div><div class="mono spec">Batch<br>25 European languages<br>The everyday pick</div></div>
+    <div class="card"><div class="row"><span class="mono ch">Ch 02 · Streaming</span><span class="offdot"></span></div><div class="name">Nemotron</div><div class="viz" style="font-family:var(--font-brand);font-size:26px;font-weight:500;line-height:1.15;color:rgba(242,237,228,.85)">Words appear <span style="color:rgba(242,237,228,.35);margin-left:.25em">as you</span><span class="caret"></span></div><div class="mono spec">Streaming, live text<br>English<br>See it while you speak</div></div>
+    <div class="card"><div class="row"><span class="mono ch">Ch 03 · Multilingual</span><span class="offdot"></span></div><div class="name">Qwen3-ASR</div><div class="viz" style="gap:14px;font-size:26px;color:rgba(242,237,228,.85)"><span class="deva" lang="hi">नमस्ते</span><span lang="es">hola</span><span lang="zh">你好</span><span lang="fr">bonjour</span></div><div class="mono spec">Batch<br>30 languages + Chinese dialects<br>Where Hindi lives</div></div>
+  </div>
+  <div class="elist m-only">
+    <div><b>Parakeet</b><span class="mono">Default · 25 European</span></div>
+    <div><b>Nemotron</b><span class="mono">Live text · English</span></div>
+    <div><b>Qwen3-ASR</b><span class="mono">30 languages · Hindi</span></div>
+  </div>
+</section>
+
+<section class="s5 paper wrap">
+  <div class="collage" aria-hidden="true">
+    <div class="panel dark" style="left:0;top:0;width:372px;padding:26px"><div class="mono lbl">Dictation key</div><div style="margin-top:18px;display:flex;gap:16px;align-items:center"><div class="minikey"><div class="b"></div><div class="c"><svg viewBox="0 0 100 70" width="30" height="21" fill="none" stroke="#f2ede4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h26l34 46h28M62 12h32"/></svg></div></div><div><div class="keyname">Right Option</div><div class="keysub">Or any key you choose</div></div></div><div class="seg"><span class="on">Hold</span><span>Toggle</span><span class="w">Double-tap lock</span></div></div>
+    <div class="panel light" style="right:0;top:72px;width:290px"><div class="mono lbl">Engine</div><div style="margin-top:8px"><div class="radio"><i class="on"></i><b>Parakeet</b><span class="mono">Default</span></div><div class="radio"><i></i><b>Nemotron</b><span class="mono">Live text</span></div><div class="radio"><i></i><b>Qwen3-ASR</b><span class="mono">Hindi &amp; more</span></div></div></div>
+    <div class="panel light" style="left:16px;top:262px;width:304px"><div class="mono lbl">Vocabulary</div><div class="pills"><span>Priya</span><span>Talkey</span><span>Kubernetes</span><span>Qwen3</span></div><div class="repl"><span class="old">gonna</span><svg viewBox="0 0 24 12" width="24" height="12" fill="none" stroke="#ff3b2f" stroke-width="2" stroke-linecap="round"><path d="M2 6h18M16 2l4 4-4 4"/></svg><span>going to</span></div><div class="toggle">Remove filler words<span><i></i></span></div></div>
+    <div class="panel dark" style="right:0;top:336px;width:322px"><div class="mono lbl">History</div><div style="margin-top:8px"><div class="hist"><i class="play on"><svg viewBox="0 0 10 12" width="9" height="11"><path d="M1 1l8 5-8 5z" fill="#0e0d0c"/></svg></i><span class="t">The deck is ready for Friday.</span><span class="mono">0:04</span></div><div class="hist"><i class="play"><svg viewBox="0 0 10 12" width="9" height="11"><path d="M1 1l8 5-8 5z" fill="#f2ede4"/></svg></i><span class="t deva">कल सुबह दस बजे मिलते हैं</span><span class="mono">0:03</span></div><div class="hist"><i class="play"><svg viewBox="0 0 10 12" width="9" height="11"><path d="M1 1l8 5-8 5z" fill="#f2ede4"/></svg></i><span class="t">Notes by Wednesday, please.</span><span class="mono">0:05</span></div></div></div>
+  </div>
+  <div>
+    <div class="mono red">05 · Yours</div><h2 class="h2">Your key.<br>Your rules.</h2>
+    <div class="rules">
+      <div><span class="mono">01</span>Right Option, or any key you like</div>
+      <div><span class="mono">02</span>Hold to talk, toggle, or double-tap to lock</div>
+      <div><span class="mono">03</span>History with playback, retry and auto-delete</div>
+      <div><span class="mono">04</span>Voice activity detection</div>
+      <div><span class="mono">05</span>Liquid Glass overlay that respects Reduce Motion</div>
+    </div>
+  </div>
+  <div class="yours-m" style="display:none" aria-hidden="true">
+    <div class="keycard"><div class="mono" style="font-size:10px;color:rgba(242,237,228,.5)">Dictation key</div><div style="margin-top:14px;display:flex;gap:14px;align-items:center"><div class="minikey"><div class="b"></div><div class="c"><svg viewBox="0 0 100 70" width="26" height="18" fill="none" stroke="#f2ede4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h26l34 46h28M62 12h32"/></svg></div></div><div><div class="keyname">Right Option</div><div class="keysub">Or any key you choose</div></div></div><div class="seg" style="margin-top:18px"><span class="on">Hold</span><span>Toggle</span><span class="w">Double-tap lock</span></div>
+      <div class="hist" style="margin-top:18px;padding-top:16px;border-top:1px solid rgba(242,237,228,.08);border-bottom:0;font-size:14px"><i class="play on"><svg viewBox="0 0 10 12" width="9" height="11"><path d="M1 1l8 5-8 5z" fill="#0e0d0c"/></svg></i><span class="t">The deck is ready for Friday.</span><span class="mono">History</span></div></div>
+  </div>
+</section>
+
+<section class="outro wrap">
+  <div class="glow" style="left:50%;top:60px;width:900px;height:900px;margin-left:-450px;background:radial-gradient(circle,rgba(255,59,47,.2),rgba(255,59,47,0) 60%)"></div>
+  <div style="position:relative">
+    <div class="bigicon"><svg fill="#fff"><use href="#logo"/></svg></div>
+    <div style="display:inline-flex;align-items:center;gap:10px"><span class="dot s"></span><span class="mono red">Mic’s yours</span></div>
+    <h2>Go on.<br>Say something.<span class="caret"></span></h2>
+    <p class="d-only">Free and open source. Grab the beta DMG from GitHub Releases, drag it to Applications, and hold Right Option.</p>
+    <p class="m-only">Free and open source. Beta DMG on GitHub Releases.</p>
+    <div class="ctas"><a class="btn btn-red" href="https://github.com/miteshsawant/talkey/releases">Download for Mac</a><a class="btn btn-line" href="https://github.com/miteshsawant/talkey">Star on GitHub</a></div>
+    <div class="mono meta">macOS 26+ · Apple Silicon · v0.1.0-beta.1</div>
+  </div>
+  <footer class="mono"><span class="l">talkey · open source · made for the Mac</span><span class="r"><a href="mailto:apps@miteshsawant.com">apps@miteshsawant.com</a><a href="https://github.com/miteshsawant/talkey">GitHub</a><a href="https://github.com/miteshsawant/talkey/issues">Report an issue</a></span></footer>
+</section>
+</main>
+
+<script>
+(function(){
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var S=[[["So","um,","let’s","move","the","design","review","to","Thursday","and","invite","Priya."],"Let’s move the design review to Thursday and invite Priya."],[["Uh,","can","everyone,","like,","send","notes","by","Wednesday?"],"Can everyone send notes by Wednesday?"]];
+  var live=document.getElementById('live'),pill=document.getElementById('pill'),tm=document.getElementById('tm'),hint=document.getElementById('hint'),k=0;
+  var mobile=window.matchMedia('(max-width:720px)');
+  function esc(a){return a.join(' ')}
+  function run(){
+    var w=S[k][0],clean=S[k][1],i=0,s=0;
+    pill.style.opacity=1;
+    hint.textContent=mobile.matches?'Release to insert':'Release to insert · Esc to cancel';
+    hint.style.color='';
+    live.innerHTML='&nbsp;';
+    var tk=setInterval(function(){s++;tm.textContent='0:0'+Math.min(9,Math.floor(s/4))},250);
+    var iv=setInterval(function(){
+      i++;var c=Math.max(0,i-2);
+      live.innerHTML=esc(w.slice(0,c))+' <span class="pend">'+esc(w.slice(c,i))+'</span>';
+      if(i>=w.length){
+        clearInterval(iv);
+        setTimeout(function(){clearInterval(tk);live.innerHTML='<span style="font-weight:600">'+clean+'</span>';hint.textContent=mobile.matches?'Inserted at your cursor':'Cleaned up and inserted at your cursor';hint.style.color='#ff3b2f'},700);
+        setTimeout(function(){pill.style.opacity=0;k=(k+1)%S.length;setTimeout(run,700)},3400);
+      }
+    },280);
+  }
+  setTimeout(run,1800);
+})();
+</script>
+</body>
+</html>
