@@ -10,14 +10,17 @@ import OmnilingualASR
 /// heard as speech is never silenced. When it emits, the piece is the best one inside the allowed
 /// scripts (plus digits and punctuation). Masking blank along with the pieces deleted whole words
 /// whenever the model had written the entire clip in another script.
-struct ScriptMaskedOmnilingual {
-    let model: OmnilingualASRMLXModel
+public struct ScriptMaskedOmnilingual {
+    public let model: OmnilingualASRMLXModel
     let pieces: SentencePieceModel
     let bias: MLXArray  // [V], 0 for allowed non-blank pieces, -1e9 for the rest (blank and specials too)
+    /// How many vocabulary pieces the mask lets through.
+    public let allowedCount: Int
+    public var vocabularySize: Int { pieces.count }
 
     static let specialIds: Set<Int> = [0, 1, 2, 3]  // bos, pad (= CTC blank), eos, unk
 
-    init(model: OmnilingualASRMLXModel, modelId: String, scripts: [ClosedRange<UInt32>]) throws {
+    public init(model: OmnilingualASRMLXModel, modelId: String, scripts: [ClosedRange<UInt32>]) throws {
         self.model = model
         let dir = try HuggingFaceDownloader.getCacheDirectory(for: modelId)
         let pieces = try SentencePieceModel(contentsOf: dir.appendingPathComponent("tokenizer.model"))
@@ -38,16 +41,17 @@ struct ScriptMaskedOmnilingual {
             return ok ? 0 : -1e9
         }
         bias = MLXArray(values)
-        print("  script mask: \(allowed) of \(pieces.count) pieces allowed")
+        allowedCount = allowed
     }
 
     func isSilent(_ id: Int) -> Bool {
         Self.specialIds.contains(id) || pieces[id]?.isControlOrUnknown ?? true
     }
 
-    func transcribe(_ audio: [Float]) throws -> String {
-        guard Double(audio.count) / 16_000 <= OmnilingualASRMLXModel.maxAudioSeconds else {
-            throw ValidationError("Clip over 40 s")
+    /// Transcribes one clip of 16 kHz mono audio, at most `OmnilingualASRMLXModel.maxAudioSeconds` long.
+    public func transcribe(_ audio: [Float]) throws -> String {
+        guard Double(audio.count) / talkeySampleRate <= OmnilingualASRMLXModel.maxAudioSeconds else {
+            throw OmnilingualEngineError.clipTooLong
         }
         guard !audio.isEmpty else { return "" }
         let normalized = Self.layerNormalize(audio)
@@ -77,14 +81,23 @@ struct ScriptMaskedOmnilingual {
         let inv = 1 / (variance + eps).squareRoot()
         return s.map { ($0 - mean) * inv }
     }
-
-    struct ValidationError: Error, CustomStringConvertible {
-        let description: String
-        init(_ d: String) { description = d }
-    }
 }
 
-enum Scripts {
-    static let devanagari: [ClosedRange<UInt32>] = [0x0900...0x097F, 0xA8E0...0xA8FF]
-    static let latin: [ClosedRange<UInt32>] = [0x0041...0x005A, 0x0061...0x007A]
+/// Unicode ranges for script masks.
+public enum Scripts {
+    /// Danda and double danda (U+0964, U+0965) are shared by most Brahmic scripts.
+    static let danda: [ClosedRange<UInt32>] = [0x0964...0x0965]
+
+    public static let devanagari: [ClosedRange<UInt32>] = [0x0900...0x097F, 0xA8E0...0xA8FF]
+    public static let bengali: [ClosedRange<UInt32>] = [0x0980...0x09FF] + danda
+    public static let gurmukhi: [ClosedRange<UInt32>] = [0x0A00...0x0A7F] + danda
+    public static let gujarati: [ClosedRange<UInt32>] = [0x0A80...0x0AFF] + danda
+    public static let odia: [ClosedRange<UInt32>] = [0x0B00...0x0B7F] + danda
+    public static let tamil: [ClosedRange<UInt32>] = [0x0B80...0x0BFF] + danda
+    public static let telugu: [ClosedRange<UInt32>] = [0x0C00...0x0C7F] + danda
+    public static let kannada: [ClosedRange<UInt32>] = [0x0C80...0x0CFF] + danda
+    public static let malayalam: [ClosedRange<UInt32>] = [0x0D00...0x0D7F] + danda
+    /// Perso-Arabic script as used for Urdu, with its own digits and punctuation.
+    public static let urdu: [ClosedRange<UInt32>] = [0x0600...0x06FF, 0x0750...0x077F, 0xFB50...0xFDFF, 0xFE70...0xFEFF]
+    public static let latin: [ClosedRange<UInt32>] = [0x0041...0x005A, 0x0061...0x007A]
 }

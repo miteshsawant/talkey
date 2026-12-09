@@ -2,6 +2,10 @@
 
 Talkey is in beta. Versions stay on 0.x until the first stable release.
 
+## Unreleased
+
+- Indian languages: a fourth engine, Omnilingual ASR 300M (Meta), for Hindi, Marathi, Nepali, Bengali, Assamese, Punjabi, Gujarati, Odia, Tamil, Telugu, Kannada, Malayalam and Urdu. Picking a language keeps the output in that language's script, with an option to keep English words in English letters. Dictation over 40 seconds is split at pauses.
+
 ## 0.1.0-beta.1 (build 1)
 
 First beta, for personal use.

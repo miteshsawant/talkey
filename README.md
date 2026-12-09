@@ -12,7 +12,7 @@ Hold a key, talk, release, and clean text appears at the cursor in any Mac app. 
 ## Features
 
 - Push-to-talk dictation from the menu bar. Hold Right Option (or your own key), talk, release, and the text is pasted into the front app. Toggle mode and double-tap to lock.
-- Three on-device speech models, chosen in Settings: Parakeet TDT v3 (default), Nemotron Streaming with live text, and Qwen3-ASR for more languages. Models download from Hugging Face on first use, and audio never leaves your Mac.
+- Four on-device speech models, chosen in Settings: Parakeet TDT v3 (default), Nemotron Streaming with live text, Qwen3-ASR for more languages, and Omnilingual ASR for Indian languages. Models download from Hugging Face on first use, and audio never leaves your Mac.
 - Recording overlay with a live waveform, Liquid Glass styling, and Reduce Transparency and Reduce Motion support.
 - Text cleanup: custom words, replacements, filler removal and spoken commands such as "scratch that".
 - Optional cleanup with Apple Intelligence, using editable prompts and its own hotkey.
@@ -44,6 +44,7 @@ Or run `xattr -dr com.apple.quarantine /Applications/Talkey.app` once. Talkey th
 | Parakeet TDT v3 (default) | FluidAudio 0.18.5 | Batch | 25 European |
 | Nemotron Streaming EN 0.6B | FluidAudio 0.18.5 | Streaming, live text | English |
 | Qwen3-ASR 0.6B (4-bit MLX) | speech-swift 0.0.30 | Batch | 30 + Chinese dialects |
+| Omnilingual ASR CTC 300M (4-bit MLX) | speech-swift 0.0.30 | Batch | 13 Indian languages, kept in the chosen script |
 
 Model and package licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 

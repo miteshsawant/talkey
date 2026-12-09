@@ -28,6 +28,10 @@ extension EngineID {
             EngineInfo(
                 summary: "Widest language coverage, including Chinese, Hindi and Japanese. Slower.",
                 languages: "30 languages", downloadSize: "~700 MB", accuracy: 0.85, speed: 0.5, recommended: false)
+        case .omnilingual:
+            EngineInfo(
+                summary: "Hindi, Tamil and other Indian languages, kept in the right script. Small and fast.",
+                languages: "13 Indian languages", downloadSize: "~200 MB", accuracy: 0.8, speed: 0.95, recommended: false)
         }
     }
 
@@ -50,6 +54,8 @@ extension EngineID {
             return [base.appendingPathComponent(NemotronEngine.defaultChunkSize.repo.folderName, isDirectory: true)]
         case .qwen3ASR:
             return (try? HuggingFaceDownloader.getCacheDirectory(for: Qwen3Engine.defaultModelId)).map { [$0] } ?? []
+        case .omnilingual:
+            return (try? HuggingFaceDownloader.getCacheDirectory(for: OmnilingualEngine.defaultModelId)).map { [$0] } ?? []
         }
     }
 

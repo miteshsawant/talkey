@@ -31,6 +31,27 @@ struct ModelsPane: View {
                 }
             }
 
+            if settings.engine == .omnilingual {
+                Section {
+                    Picker("Language", selection: $settings.omniLanguage) {
+                        ForEach(IndicLanguage.allCases, id: \.self) { Text($0.displayName).tag(IndicLanguage?.some($0)) }
+                        Divider()
+                        Text("Any script (no filter)").tag(IndicLanguage?.none)
+                    }
+                    .settingAnchor("models.omniLanguage")
+                    Toggle(isOn: $settings.omniAllowLatin) {
+                        Text("Keep English words in English letters")
+                        Text("For mixed speech such as Hinglish. Off writes everything in the language's script")
+                    }
+                    .disabled(settings.omniLanguage == nil)
+                    .settingAnchor("models.omniLatin")
+                } header: {
+                    Text("Omnilingual ASR")
+                } footer: {
+                    Text("The model can drift into a neighbouring script, such as Hindi into Urdu. Picking a language keeps its output in that language's script.")
+                }
+            }
+
             Section("Transcription") {
                 Toggle(isOn: $settings.voiceActivityDetection) {
                     Text("Voice activity detection")

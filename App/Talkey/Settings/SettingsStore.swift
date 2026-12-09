@@ -89,6 +89,10 @@ final class SettingsStore {
     var engine: EngineID { didSet { save(engine.rawValue, "engine") } }
     /// Qwen3-ASR language hint; nil auto-detects.
     var qwenLanguage: String? { didSet { save(qwenLanguage, "qwenLanguage") } }
+    /// Omnilingual's script mask; nil turns it off.
+    var omniLanguage: IndicLanguage? { didSet { save(omniLanguage?.rawValue ?? "none", "omniLanguage") } }
+    /// Lets Omnilingual keep English words in Latin letters.
+    var omniAllowLatin: Bool { didSet { save(omniAllowLatin, "omniAllowLatin") } }
     var unloadAfter: UnloadAfter { didSet { save(unloadAfter.rawValue, "unloadAfter") } }
 
     // Vocabulary
@@ -150,6 +154,8 @@ final class SettingsStore {
 
         engine = value("engine", .parakeetV3)
         qwenLanguage = d.string(forKey: "qwenLanguage")
+        omniLanguage = d.string(forKey: "omniLanguage").map { IndicLanguage(rawValue: $0) } ?? .hindi
+        omniAllowLatin = bool("omniAllowLatin", false)
         unloadAfter = UnloadAfter(rawValue: d.integer(forKey: "unloadAfter")) ?? .never
 
         // Seed the app's own name so it is spelled right out of the box.

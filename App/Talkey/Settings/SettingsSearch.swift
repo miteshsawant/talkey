@@ -28,7 +28,10 @@ enum SettingsIndex {
         .init(id: "models.parakeet", title: EngineID.parakeetV3.displayName, pane: .models, keywords: ["model", "engine", "download", "default", "european", "nvidia"]),
         .init(id: "models.nemotron", title: EngineID.nemotronStreaming.displayName, pane: .models, keywords: ["model", "engine", "download", "streaming", "live text", "english", "nvidia"]),
         .init(id: "models.qwen3", title: EngineID.qwen3ASR.displayName, pane: .models, keywords: ["model", "engine", "download", "multilingual", "chinese", "languages"]),
+        .init(id: "models.omnilingual", title: EngineID.omnilingual.displayName, pane: .models, keywords: ["model", "engine", "download", "indian", "hindi", "tamil", "marathi", "bengali", "telugu", "meta"]),
         .init(id: "models.language", title: "Language", pane: .models, keywords: ["qwen", "detect", "spanish", "french", "german", "chinese", "japanese", "hindi"], note: "When Qwen3-ASR is active"),
+        .init(id: "models.omniLanguage", title: "Language", pane: .models, keywords: ["omnilingual", "indian", "script", "hindi", "tamil", "marathi", "bengali", "gujarati", "punjabi", "telugu", "kannada", "malayalam", "urdu", "devanagari"], note: "When Omnilingual ASR is active"),
+        .init(id: "models.omniLatin", title: "Keep English words in English letters", pane: .models, keywords: ["omnilingual", "hinglish", "latin", "mixed", "code-switching"], note: "When Omnilingual ASR is active"),
         .init(id: "models.vad", title: "Voice activity detection", pane: .models, keywords: ["vad", "silence", "trim", "hallucination", "noise", "speech"]),
         .init(id: "models.unload", title: "Unload model when idle", pane: .models, keywords: ["memory", "ram", "free", "idle", "timeout"]),
 

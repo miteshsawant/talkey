@@ -110,13 +110,15 @@ final class DictationController {
             _ = settings.hotkey
             _ = settings.engine
             _ = settings.qwenLanguage
+            _ = settings.omniLanguage
+            _ = settings.omniAllowLatin
             _ = settings.cleanupHotkey
         } onChange: { [weak self] in
             Task { @MainActor in
                 guard let self else { return }
                 self.monitor?.hotkey = self.settings.hotkey
                 self.updateCleanupMonitor()
-                if self.loadedID != self.settings.engine || self.loadedLanguage != self.settings.qwenLanguage {
+                if self.loadedID != self.settings.engine || self.loadedOptions != self.engineOptions {
                     self.reloadEngine()
                 }
                 self.observeSettings()
@@ -211,7 +213,20 @@ final class DictationController {
     // MARK: Engine
 
     private var loadedID: EngineID?
-    private var loadedLanguage: String?
+    private var loadedOptions: EngineOptions?
+
+    /// The language settings an engine is built with; a change means reloading it.
+    private struct EngineOptions: Equatable {
+        var qwenLanguage: String?
+        var omniLanguage: IndicLanguage?
+        var omniAllowLatin: Bool
+    }
+
+    private var engineOptions: EngineOptions {
+        EngineOptions(
+            qwenLanguage: settings.qwenLanguage, omniLanguage: settings.omniLanguage,
+            omniAllowLatin: settings.omniAllowLatin)
+    }
 
     private func reloadEngine() {
         engine = nil
@@ -228,8 +243,10 @@ final class DictationController {
         if let loadTask { return loadTask }
 
         let id = settings.engine
-        let language = settings.qwenLanguage
-        let engine = EngineFactory.make(id, language: language)
+        let options = engineOptions
+        let engine = EngineFactory.make(
+            id, language: options.qwenLanguage, indicLanguage: options.omniLanguage,
+            allowLatin: options.omniAllowLatin)
         if state != .recording && state != .transcribing { state = .loadingModel(0) }
 
         let task = Task { [weak self] () -> (any TranscriptionEngine)? in
@@ -246,10 +263,10 @@ final class DictationController {
                 self.state = .error("Couldn't load \(id.displayName): \(error.localizedDescription)")
                 return nil
             }
-            guard let self, id == self.settings.engine, language == self.settings.qwenLanguage else { return nil }
+            guard let self, id == self.settings.engine, options == self.engineOptions else { return nil }
             self.engine = engine
             self.loadedID = id
-            self.loadedLanguage = language
+            self.loadedOptions = options
             self.isEngineLoaded = true
             self.loadTask = nil
             if case .loadingModel = self.state { self.state = .ready }
