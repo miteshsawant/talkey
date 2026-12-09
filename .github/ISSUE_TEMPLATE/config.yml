@@ -3,3 +3,6 @@ contact_links:
   - name: Report a security vulnerability
     url: https://github.com/miteshsawant/talkey/security/advisories/new
     about: Please report vulnerabilities privately, not in a public issue.
+  - name: Contact the maintainer
+    url: mailto:apps@miteshsawant.com
+    about: For anything that isn't a bug or feature request.

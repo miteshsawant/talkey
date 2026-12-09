@@ -8,6 +8,8 @@ Please report it privately through GitHub Security Advisories for this repositor
 
 <https://github.com/miteshsawant/talkey/security/advisories/new>
 
+If you can't use GitHub, email apps@miteshsawant.com instead.
+
 Do not open a public issue or pull request for a vulnerability. Include what you found, the steps to reproduce it, the Talkey version (Settings > About) and your macOS version. You'll get a reply as soon as the maintainer can, usually within a few days. This is a one-person project, so there is no guaranteed response time.
 
 ## Supported versions

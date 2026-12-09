@@ -120,3 +120,7 @@ With a paid Developer ID, set `DEVELOPMENT_TEAM` to that team, create a notary p
 ## License
 
 Talkey is released under the [MIT License](LICENSE). Third-party packages and models keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Contact
+
+Questions or feedback: apps@miteshsawant.com. For bugs and feature requests, please [open an issue](https://github.com/miteshsawant/talkey/issues/new/choose).
