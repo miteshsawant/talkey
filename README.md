@@ -2,23 +2,41 @@
 
 Hold a key, talk, release, and clean text appears at the cursor in any Mac app. Fully on-device, using open speech models.
 
-**Beta: 0.1.0-beta.1.** Talkey is in beta. Hold Right Option, talk, release, and the text is pasted into the front app. Expect rough edges, and please [report issues](https://github.com/miteshsawant/talkey/issues). See [CHANGELOG.md](CHANGELOG.md).
+> **Beta: 0.1.0-beta.1.** Talkey is in beta. Expect rough edges, and please [report issues](https://github.com/miteshsawant/talkey/issues). See [CHANGELOG.md](CHANGELOG.md).
+
+## Screenshots
+
+<!-- Add these images before publishing. -->
+![Recording overlay](docs/screenshots/overlay.png)
+![Settings window](docs/screenshots/settings.png)
+
+## Features
+
+- Push-to-talk dictation from the menu bar. Hold Right Option (or your own key), talk, release, and the text is pasted into the front app. Toggle mode and double-tap to lock.
+- Three on-device speech models, chosen in Settings: Parakeet TDT v3 (default), Nemotron Streaming with live text, and Qwen3-ASR for more languages. Models download from Hugging Face on first use, and audio never leaves your Mac.
+- Recording overlay with a live waveform, Liquid Glass styling, and Reduce Transparency and Reduce Motion support.
+- Text cleanup: custom words, replacements, filler removal and spoken commands such as "scratch that".
+- Optional cleanup with Apple Intelligence, using editable prompts and its own hotkey.
+- History with playback, retry and auto-delete, plus voice activity detection.
+- Settings window with search: General, Models, Vocabulary, Post Process, History, Advanced and About.
+
+## Download
+
+Get the latest DMG from [GitHub Releases](https://github.com/miteshsawant/talkey/releases). Open it and drag Talkey onto Applications.
+
+### Opening an unnotarized beta
+
+Beta DMGs are not notarized by Apple, so the first time you open Talkey macOS says it can't verify the app. To allow it:
+
+1. Drag Talkey to Applications and open it once. macOS blocks it.
+2. Go to System Settings > Privacy & Security, scroll down, and click **Open Anyway** next to Talkey.
+
+Or run `xattr -dr com.apple.quarantine /Applications/Talkey.app` once. Talkey then asks for Microphone and Accessibility access, which it needs to hear you and paste text.
 
 ## Requirements
 
-- macOS 26 or later, Apple Silicon
-- Xcode 26 or later
-- [XcodeGen](https://github.com/yonaskolb/XcodeGen) for the app project: `brew install xcodegen`
-
-## Layout
-
-```
-App/                    Menu bar app (XcodeGen project.yml + SwiftUI sources)
-Packages/TalkeyKit/     Swift package
-  TalkeyCore            Engines behind one TranscriptionEngine protocol, audio capture, WER
-  talkey-spike          CLI to compare engines on files and the live mic
-docs/                   Notes, including the engine spike guide
-```
+- macOS 26 or later, on a Mac with Apple Silicon (the app is built for arm64 only)
+- To build from source: Xcode 26 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`)
 
 ## Engines
 
@@ -28,19 +46,27 @@ docs/                   Notes, including the engine spike guide
 | Nemotron Streaming EN 0.6B | FluidAudio 0.18.5 | Streaming, live text | English |
 | Qwen3-ASR 0.6B (4-bit MLX) | speech-swift 0.0.30 | Batch | 30 + Chinese dialects |
 
-Models download from Hugging Face on first use.
+Model and package licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-## Run the engine spike
+## Build from source
 
-See [docs/engine-spike.md](docs/engine-spike.md).
+```sh
+git clone https://github.com/miteshsawant/talkey.git
+cd talkey/App
+xcodegen
+open Talkey.xcodeproj
+```
 
-## Build the app
+Or from the command line, unsigned:
 
 ```sh
 cd App
 xcodegen
-open Talkey.xcodeproj
+xcodebuild -project Talkey.xcodeproj -scheme Talkey -configuration Debug \
+  -destination 'platform=macOS,arch=arm64' CODE_SIGNING_ALLOWED=NO build
 ```
+
+Run the package tests with `cd Packages/TalkeyKit && swift test`. See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 ### Signing (keeps permissions across rebuilds)
 
@@ -60,6 +86,19 @@ xcodebuild -project Talkey.xcodeproj -scheme Talkey -configuration Release \
 
 Run the app from a fixed location, such as `~/Applications/Talkey.app`. If a grant is stuck from an older build, run `tccutil reset Accessibility com.miteshsawant.talkey` and grant it again.
 
+## Layout
+
+```
+App/                    Menu bar app (XcodeGen project.yml + SwiftUI sources)
+Packages/TalkeyKit/     Swift package
+  TalkeyCore            Engines behind one TranscriptionEngine protocol, audio capture, WER
+  talkey-spike          CLI to compare engines on files and the live mic
+docs/                   Notes, including the engine spike guide
+scripts/                DMG packaging
+```
+
+To compare engines on your own voice, see [docs/engine-spike.md](docs/engine-spike.md).
+
 ## Versioning
 
 Talkey stays on 0.x while it's in beta. The app version lives in `App/project.yml` (`MARKETING_VERSION` and `CURRENT_PROJECT_VERSION`), and `TalkeyReleaseChannel: beta` shows the beta label in the menu and About pane. Remove that key for the first stable release.
@@ -74,14 +113,10 @@ scripts/make-dmg.sh
 
 This builds a signed Release app and writes `build/Talkey-<version>-beta.<build>.dmg`. Opening the DMG shows the usual window where you drag Talkey onto Applications. `--skip-build` packages the last build again. The window layout is in `scripts/dmg/settings.py`, and the background comes from `scripts/dmg/make-background.py`.
 
-### Installing a beta DMG
-
-Beta DMGs are signed with a free Apple Development certificate, not a Developer ID, so Apple hasn't notarized them. The first time you open Talkey from one, macOS blocks it. To allow it:
-
-1. Drag Talkey to Applications and open it once. macOS says it can't verify the app.
-2. Go to System Settings › Privacy & Security, scroll down, and click **Open Anyway** next to Talkey.
-
-Or run `xattr -dr com.apple.quarantine /Applications/Talkey.app` once.
+### Notarizing
 
 With a paid Developer ID, set `DEVELOPMENT_TEAM` to that team, create a notary profile with `xcrun notarytool store-credentials talkey-notary`, and run `NOTARY_PROFILE=talkey-notary scripts/make-dmg.sh`. The script then notarizes and staples the DMG.
 
+## License
+
+Talkey is released under the [MIT License](LICENSE). Third-party packages and models keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
