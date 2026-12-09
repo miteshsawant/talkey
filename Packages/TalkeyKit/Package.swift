@@ -14,6 +14,8 @@ let package = Package(
         // Qwen3-ASR on MLX.
         .package(url: "https://github.com/soniqo/speech-swift", exact: "0.0.30"),
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.5.0"),
+        // Same version speech-swift resolves to; only the spike imports it directly.
+        .package(url: "https://github.com/ml-explore/mlx-swift", exact: "0.31.6"),
     ],
     targets: [
         .target(
@@ -30,6 +32,11 @@ let package = Package(
             dependencies: [
                 "TalkeyCore",
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
+                // Candidate engines under evaluation; not linked into the app.
+                .product(name: "OmnilingualASR", package: "speech-swift"),
+                .product(name: "Qwen3ASR", package: "speech-swift"),
+                .product(name: "AudioCommon", package: "speech-swift"),
+                .product(name: "MLX", package: "mlx-swift"),
             ],
             path: "Sources/talkey-spike",
             swiftSettings: [.swiftLanguageMode(.v5)]

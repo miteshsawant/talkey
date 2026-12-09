@@ -91,12 +91,12 @@ Run the app from a fixed location, such as `~/Applications/Talkey.app`. If a gra
 App/                    Menu bar app (XcodeGen project.yml + SwiftUI sources)
 Packages/TalkeyKit/     Swift package
   TalkeyCore            Engines behind one TranscriptionEngine protocol, audio capture, WER
-  talkey-spike          CLI to compare engines on files and the live mic
+  talkey-spike          CLI to compare engines and candidate models on files and the live mic
 docs/                   Notes, including the engine spike guide
-scripts/                DMG packaging
+scripts/                DMG packaging, FLEURS test clips for the spike
 ```
 
-To compare engines on your own voice, see [docs/engine-spike.md](docs/engine-spike.md).
+To compare engines on your own voice, or candidate models for Indian languages, see [docs/engine-spike.md](docs/engine-spike.md).
 
 ## Versioning
 
