@@ -1,0 +1,61 @@
+name: Bug report
+description: Something in Talkey doesn't work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please don't include private audio or transcripts you don't want public.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Hold the dictation key in ...
+        2. Say ...
+        3. Release
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Talkey version
+      description: Shown in Settings > About.
+      placeholder: 0.1.0-beta.1 (build 1)
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac model
+      placeholder: macOS 26.0, MacBook Pro M3
+    validations:
+      required: true
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Speech model
+      options:
+        - Parakeet TDT v3
+        - Nemotron Streaming
+        - Qwen3-ASR
+        - Not sure / not related
+    validations:
+      required: true
+  - type: textarea
+    id: app
+    attributes:
+      label: App you were dictating into
+      description: Text-insertion bugs often depend on the front app.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Anything else
+      description: Screenshots, error messages or logs.
