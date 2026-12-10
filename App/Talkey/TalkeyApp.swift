@@ -27,7 +27,7 @@ struct TalkeyApp: App {
         )) {
             MenuContent(controller: controller)
         } label: {
-            Image(systemName: controller.state.symbol)
+            Image(systemName: controller.menuBarSymbol)
         }
         .menuBarExtraStyle(.window)
     }
@@ -39,69 +39,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         MainActor.assumeIsolated { SettingsWindowController.shared.show() }
         return true
-    }
-}
-
-struct MenuContent: View {
-    let controller: DictationController
-    @Bindable private var settings = SettingsStore.shared
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Label(controller.state.label, systemImage: controller.state.symbol)
-                    .font(.headline)
-                Spacer()
-                if AppVersion.isBeta { BetaBadge() }
-            }
-
-            if !controller.hasAccessibility || !controller.hotkeyActive {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Talkey needs Accessibility access to notice the dictation key in any app and paste your words. Nothing else uses it.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    HStack {
-                        Button("Grant Access…") { controller.requestAccessibility() }
-                            .buttonStyle(.borderedProminent)
-                        Button("Open Settings") { controller.openAccessibilitySettings() }
-                            .buttonStyle(.link)
-                    }
-                }
-            } else if controller.state == .ready {
-                Text(settings.mode == .hold
-                    ? "Hold \(settings.hotkey.shortName) and talk."
-                    : "Press \(settings.hotkey.shortName) to start and stop.")
-                    .foregroundStyle(.secondary)
-            }
-
-            if !controller.lastTranscript.isEmpty {
-                GroupBox {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(controller.lastTranscript)
-                            .lineLimit(4)
-                            .textSelection(.enabled)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Button("Copy") { controller.copyLastTranscript() }
-                            .controlSize(.small)
-                    }
-                }
-            }
-
-            Picker("Model", selection: $settings.engine) {
-                ForEach(EngineID.allCases, id: \.self) { Text($0.displayName).tag($0) }
-            }
-
-            Divider()
-            HStack {
-                Button("Settings…") { SettingsWindowController.shared.show() }
-                    .keyboardShortcut(",")
-                Spacer()
-                Button("Quit Talkey") { NSApplication.shared.terminate(nil) }
-                    .keyboardShortcut("q")
-            }
-        }
-        .padding()
-        .frame(width: 300)
     }
 }
