@@ -2,6 +2,10 @@
 
 Talkey is in beta. Versions stay on 0.x until the first stable release.
 
+## Unreleased
+
+- A more useful menu bar popup: your last 5 dictations with one-click copy, the current model and mic, a recording timer, the dictation key shown as a keycap, and quick switches for model, mic, AI cleanup and pausing dictation.
+
 ## 0.1.0-beta.1 (build 1)
 
 First beta, for personal use.
