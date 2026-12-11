@@ -32,6 +32,10 @@ Converted to Core ML by FluidInference
 
 Qwen3-ASR 0.6B by Alibaba Qwen, licensed under Apache-2.0. 4-bit MLX conversion
 (https://huggingface.co/aufklarer/Qwen3-ASR-0.6B-MLX-4bit).
+
+Silero VAD by the Silero Team, licensed under MIT (https://github.com/snakers4/silero-vad).
+Converted to Core ML by FluidInference
+(https://huggingface.co/FluidInference/silero-vad-coreml).
 """
 
 
