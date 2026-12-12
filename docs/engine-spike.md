@@ -37,11 +37,11 @@ The first macOS mic prompt goes to your terminal app.
 
 4. **Any file:** `talkey-spike transcribe some.m4a --engine parakeet`
 
-Pick engines with `--engine parakeet|nemotron|qwen3` (repeatable). For a non-English test of Qwen3, add `--qwen-language Hindi` (or leave it off to auto-detect).
+Pick engines with `--engine parakeet|nemotron|qwen3|omnilingual` (repeatable). For a non-English test of Qwen3, add `--qwen-language Hindi` (or leave it off to auto-detect). Omnilingual is the app's Indian-language engine: `--omni-language tamil` sets its script mask (default `hindi`, `none` turns it off) and `--omni-latin` also allows English letters. To check it on dictation, record Hindi prompts with `record --prompts` and run `bench -e omnilingual -e qwen3 --qwen-language Hindi`.
 
 ## Candidate models for Indian languages (`compare`)
 
-Parakeet covers European languages and Qwen3-ASR covers Hindi only among Indian languages. `compare` scores candidates that are not app engines yet, using the same `NAME.wav` + `NAME.txt` folders as `bench`, and reports word error rate (WER) and character error rate (CER).
+Omnilingual 300M 4-bit with the script mask is now the app's Indian-language engine (`omnilingual`), chosen from the results below. `compare` scores candidates outside the app, such as the 1B and 8-bit variants, using the same `NAME.wav` + `NAME.txt` folders as `bench`, and reports word error rate (WER) and character error rate (CER).
 CER is the fairer score for agglutinative languages such as Tamil, where one wrong suffix fails a whole long word.
 
 1. **Get test clips.** Downloads FLEURS dev clips (read sentences with reference transcripts, CC BY 4.0) into `recordings/fleurs/<lang>/`:
@@ -68,7 +68,7 @@ Omnilingual refuses audio over 40 s, so `compare` skips longer clips for every m
 
 ### Script masking
 
-The Omnilingual CTC models take no language hint (speech-swift ignores the `language` argument), so Hindi audio sometimes comes out partly or wholly in Urdu script, and occasionally in Gujarati. The `-deva` models fix this at decode time, in `Sources/talkey-spike/ScriptMask.swift`:
+The Omnilingual CTC models take no language hint (speech-swift ignores the `language` argument), so Hindi audio sometimes comes out partly or wholly in Urdu script, and occasionally in Gujarati. The `-deva` models fix this at decode time, in `Sources/TalkeyCore/Engines/ScriptMask.swift` (shared with the app engine):
 
 - Per audio frame, the model's own top pick still decides whether anything is emitted. If that pick is blank or any other special piece, the frame stays silent.
 - When it emits, the piece is the highest-scoring one inside the allowed scripts.

@@ -5,12 +5,14 @@ public enum EngineID: String, CaseIterable, Sendable, Codable {
     case parakeetV3 = "parakeet"
     case nemotronStreaming = "nemotron"
     case qwen3ASR = "qwen3"
+    case omnilingual = "omnilingual"
 
     public var displayName: String {
         switch self {
         case .parakeetV3: "Parakeet TDT v3"
         case .nemotronStreaming: "Nemotron Streaming (English)"
         case .qwen3ASR: "Qwen3-ASR 0.6B"
+        case .omnilingual: "Omnilingual ASR 300M (Indian languages)"
         }
     }
 
@@ -74,12 +76,16 @@ public enum TalkeyEngineError: Error, LocalizedError {
 }
 
 public enum EngineFactory {
-    /// `language`: hint for engines that take one (Qwen3-ASR); nil auto-detects.
-    public static func make(_ id: EngineID, language: String? = nil) -> any TranscriptionEngine {
+    /// `language`: Qwen3-ASR hint; nil auto-detects.
+    /// `indicLanguage`, `allowLatin`: Omnilingual's script mask; a nil language turns the mask off.
+    public static func make(
+        _ id: EngineID, language: String? = nil, indicLanguage: IndicLanguage? = .hindi, allowLatin: Bool = false
+    ) -> any TranscriptionEngine {
         switch id {
         case .parakeetV3: ParakeetEngine()
         case .nemotronStreaming: NemotronEngine()
         case .qwen3ASR: Qwen3Engine(language: language)
+        case .omnilingual: OmnilingualEngine(language: indicLanguage, allowLatin: allowLatin)
         }
     }
 }

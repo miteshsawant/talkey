@@ -15,17 +15,24 @@ struct TalkeySpike: AsyncParsableCommand {
 }
 
 struct EngineOptions: ParsableArguments {
-    @Option(name: .shortAndLong, help: "Engine to run: parakeet, nemotron or qwen3. Repeat for several. Default: all.")
+    @Option(name: .shortAndLong, help: "Engine to run: parakeet, nemotron, qwen3 or omnilingual. Repeat for several. Default: all.")
     var engine: [EngineID] = []
 
     @Option(help: "Language hint for Qwen3-ASR, e.g. English, Chinese, Hindi. Default: auto-detect.")
     var qwenLanguage: String?
 
+    @Option(help: "Script mask for Omnilingual, e.g. hindi, tamil, bengali; 'none' turns it off. Default: hindi.")
+    var omniLanguage: String = "hindi"
+
+    @Flag(help: "Let Omnilingual's script mask also allow Latin letters (English words).")
+    var omniLatin = false
+
     var selected: [EngineID] { engine.isEmpty ? EngineID.allCases : engine }
 
     func makeEngine(_ id: EngineID) -> any TranscriptionEngine {
-        if id == .qwen3ASR { return Qwen3Engine(language: qwenLanguage) }
-        return EngineFactory.make(id)
+        EngineFactory.make(
+            id, language: qwenLanguage, indicLanguage: IndicLanguage(rawValue: omniLanguage.lowercased()),
+            allowLatin: omniLatin)
     }
 }
 

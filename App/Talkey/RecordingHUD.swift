@@ -216,6 +216,7 @@ extension EngineID {
         case .parakeetV3: "Parakeet v3"
         case .nemotronStreaming: "Nemotron"
         case .qwen3ASR: "Qwen3-ASR"
+        case .omnilingual: "Omnilingual"
         }
     }
 }

@@ -50,7 +50,7 @@ struct AboutPane: View {
             }
 
             Section("Acknowledgments") {
-                Text("Speech recognition by FluidAudio (Parakeet, Nemotron) and speech-swift (Qwen3-ASR). Models from NVIDIA and Alibaba Qwen. Inspired by Handy.")
+                Text("Speech recognition by FluidAudio (Parakeet, Nemotron) and speech-swift (Qwen3-ASR, Omnilingual ASR). Models from NVIDIA, Alibaba Qwen and Meta. Inspired by Handy.")
                     .foregroundStyle(.secondary)
                 LabeledContent("Open source licenses") {
                     Button("Show Licenses") {

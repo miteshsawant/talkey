@@ -104,6 +104,7 @@ struct Compare: AsyncParsableCommand {
             let m = try await OmnilingualASRMLXModel.fromPretrained(variant: .m300, bits: 4)
             let scripts = c == .omni300mDeva ? Scripts.devanagari : Scripts.devanagari + Scripts.latin
             let masked = try ScriptMaskedOmnilingual(model: m, modelId: modelId, scripts: scripts)
+            print("  script mask: \(masked.allowedCount) of \(masked.vocabularySize) pieces allowed")
             return { try masked.transcribe($0) }
         }
     }
