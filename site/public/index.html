@@ -86,7 +86,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 @keyframes tug{30%{transform:translateY(-.45em) rotate(-5deg)}100%{transform:none}}
 .um{background:linear-gradient(currentColor,currentColor) 0 58%/0 1.5px no-repeat;transition:background-size .3s ease,opacity .3s ease .25s}
 .fact:hover .um{background-size:100% 1.5px;opacity:.28}
-.lang{transition:opacity .18s ease,transform .18s ease}
+.lang{text-align:left;transition:opacity .18s ease,transform .18s ease}
 .lang.swap{opacity:0;transform:translateY(.35em)}
 
 footer{display:flex;justify-content:space-between;gap:16px;padding:0 40px 24px;font-size:12px;color:var(--color-moon-mute)}
@@ -168,10 +168,12 @@ addEventListener('keyup',function(e){if(e.code==='AltRight'||e.code==='AltLeft')
 // The keyup never arrives after Cmd-Tab or Alt-Tab away, so let go when the page loses focus.
 addEventListener('blur',release);
 document.addEventListener('visibilitychange',function(){if(document.hidden)release()});
-var L=['हिन्दी','English','Español','Deutsch','中文','Français','Italiano'],li=0,lt,lang=document.getElementById('lang');
+// The language word cycles on its own. Its box is fixed to the widest name so the row doesn't shift.
+var L=['हिन्दी','English','Español','Deutsch','中文','Français','Italiano'],li=0,lang=document.getElementById('lang');
+function sizeLang(){var w=0;lang.style.minWidth='';L.forEach(function(t){lang.textContent=t;w=Math.max(w,lang.getBoundingClientRect().width)});lang.textContent=L[li];lang.style.minWidth=Math.ceil(w)+'px'}
+sizeLang();if(document.fonts)document.fonts.ready.then(sizeLang);
 function next(){li=(li+1)%L.length;lang.textContent=L[li];lang.classList.remove('swap')}
-lang.parentNode.addEventListener('mouseenter',function(){clearInterval(lt);lt=setInterval(function(){if(rm){next();return}lang.classList.add('swap');setTimeout(next,180)},800)});
-lang.parentNode.addEventListener('mouseleave',function(){clearInterval(lt)});
+setInterval(function(){if(document.hidden)return;if(rm){next();return}lang.classList.add('swap');setTimeout(next,180)},1000);
 if(auto)later(demo,1200);
 })();
 </script>
