@@ -72,6 +72,14 @@ final class HistoryStore {
         return (try? context.fetch(descriptor)) ?? []
     }
 
+    /// The newest entries, for the menu bar popup.
+    func recent(_ limit: Int) -> [HistoryEntry] {
+        _ = revision
+        var descriptor = FetchDescriptor<HistoryEntry>(sortBy: [SortDescriptor(\.date, order: .reverse)])
+        descriptor.fetchLimit = limit
+        return (try? context.fetch(descriptor)) ?? []
+    }
+
     var latest: HistoryEntry? {
         _ = revision
         var descriptor = FetchDescriptor<HistoryEntry>(sortBy: [SortDescriptor(\.date, order: .reverse)])

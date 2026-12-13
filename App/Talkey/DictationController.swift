@@ -64,6 +64,8 @@ final class DictationController {
 
     private(set) var hasAccessibility = TextInserter.hasAccessibility
     private(set) var hotkeyActive = false
+    /// Turned on from the menu bar popup: the dictation key does nothing until it's turned off.
+    private(set) var isPaused = false
     /// Changes to an `EngineID` while a model downloads from the Models page.
     private(set) var isEngineLoaded = false
 
@@ -185,6 +187,10 @@ final class DictationController {
                 guard let self else { return }
                 if TextInserter.hasAccessibility {
                     self.hasAccessibility = true
+                    if self.isPaused {
+                        self.permissionPoll = nil
+                        return
+                    }
                     self.hotkeyActive = self.monitor?.start() ?? false
                     if self.hotkeyActive {
                         self.updateCleanupMonitor()
@@ -196,6 +202,14 @@ final class DictationController {
         }
     }
 
+    /// Pauses or resumes dictation from the menu bar popup.
+    func setPaused(_ paused: Bool) {
+        guard paused != isPaused else { return }
+        isPaused = paused
+        if paused { cancelRecording() }
+        setHotkeyPaused(paused)
+    }
+
     /// Pauses the global hotkey, e.g. while the shortcut recorder listens for a new key.
     func setHotkeyPaused(_ paused: Bool) {
         if paused {
@@ -203,7 +217,7 @@ final class DictationController {
             cleanupMonitor?.stop()
             cleanupMonitor = nil
             hotkeyActive = false
-        } else {
+        } else if !isPaused {
             startHotkey()
         }
     }
@@ -523,8 +537,22 @@ final class DictationController {
     }
 
     func copyLastTranscript() {
+        copy(lastTranscript)
+    }
+
+    func copy(_ text: String) {
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(lastTranscript, forType: .string)
+        NSPasteboard.general.setString(text, forType: .string)
+    }
+
+    /// The menu bar icon: the current state, or a pause symbol while paused and idle.
+    var menuBarSymbol: String {
+        isPaused && state == .ready ? "pause.circle" : state.symbol
+    }
+
+    /// The popup's headline: the current state, or "Paused" while paused and idle.
+    var statusLabel: String {
+        isPaused && state == .ready ? "Paused" : state.label
     }
 
     private func sound(_ name: String) {
