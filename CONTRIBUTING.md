@@ -8,6 +8,7 @@ By contributing you agree that your work is released under the [MIT License](LIC
 
 - For bugs, search [existing issues](https://github.com/miteshsawant/talkey/issues) first, then open one with the bug report form.
 - For a new feature or a large change, open an issue to talk it through before writing code.
+- Looking for somewhere to start? Issues labelled [`good first issue`](https://github.com/miteshsawant/talkey/labels/good%20first%20issue) and [`help wanted`](https://github.com/miteshsawant/talkey/labels/help%20wanted) are open for anyone. Comment on one before you start so two people don't do the same work.
 - Talkey runs fully on device. Changes that send audio or text off the Mac won't be accepted unless they are opt-in and clearly disclosed.
 
 ## Build
@@ -36,10 +37,14 @@ The first build resolves dependencies and can take a while. Qwen3-ASR runs on ML
 1. Fork the repo and create a branch from the default branch. Name it `<area>-<short-topic>`, for example `postprocess-spoken-commands`.
 2. Make one logical change per commit, with a short imperative subject ("Add history auto-delete").
 3. Add or update tests for logic in `TalkeyCore` (text post-processing, hotkeys, word error rate and similar).
-4. Update `CHANGELOG.md` for user-visible changes, and the README if you change how to build or use Talkey.
+4. Add a line under **Unreleased** in `CHANGELOG.md` for user-visible changes, and the README if you change how to build or use Talkey.
 5. Open a pull request and fill in the template. Keep it small, and say how you tested it.
 
-CI builds the app unsigned and runs the package tests. Please make sure both pass.
+CI builds the app unsigned and runs the package tests. Please make sure both pass. CI skips pull requests that only touch Markdown, `docs/`, `design/` or `site/`, so a docs-only change shows no checks.
+
+## Landing page
+
+The talkey.cc landing page is a static site in `site/`. See [site/README.md](site/README.md) to preview it locally. It isn't part of the app build, and only the maintainer deploys it.
 
 ## Code style
 

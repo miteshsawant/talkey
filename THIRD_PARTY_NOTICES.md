@@ -62,17 +62,27 @@ Notes:
 
 ## Speech models
 
-Talkey does not ship model weights. It downloads them from Hugging Face on first use and runs them on device. The licenses below were read from each model's Hugging Face model card metadata (`huggingface.co/api/models/<id>`) and checked to match the upstream model.
+Talkey does not ship model weights. The app downloads them from Hugging Face on first use, straight from the repositories below onto the user's Mac, and runs them on device. Licenses were checked on each model's own Hugging Face page and, for NVIDIA's license, on the agreement itself, on 10 and 11 December 2026.
 
-| Model | Repository used by Talkey | Upstream model | License |
-|---|---|---|---|
-| Parakeet TDT 0.6B v3 | [FluidInference/parakeet-tdt-0.6b-v3-coreml](https://huggingface.co/FluidInference/parakeet-tdt-0.6b-v3-coreml) (Core ML conversion) | [nvidia/parakeet-tdt-0.6b-v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) |
-| Nemotron Speech Streaming EN 0.6B | [FluidInference/nemotron-speech-streaming-en-0.6b-coreml](https://huggingface.co/FluidInference/nemotron-speech-streaming-en-0.6b-coreml) (Core ML conversion) | [nvidia/nemotron-speech-streaming-en-0.6b](https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b) | [NVIDIA Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/) |
-| Qwen3-ASR 0.6B (4-bit MLX) | [aufklarer/Qwen3-ASR-0.6B-MLX-4bit](https://huggingface.co/aufklarer/Qwen3-ASR-0.6B-MLX-4bit) (MLX conversion) | [Qwen/Qwen3-ASR-0.6B](https://huggingface.co/Qwen/Qwen3-ASR-0.6B) | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+| Model | Used for | Repository used by Talkey | Upstream model | License |
+|---|---|---|---|---|
+| Parakeet TDT 0.6B v3 | Default engine | [FluidInference/parakeet-tdt-0.6b-v3-coreml](https://huggingface.co/FluidInference/parakeet-tdt-0.6b-v3-coreml) (Core ML conversion) | [nvidia/parakeet-tdt-0.6b-v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Nemotron Speech Streaming EN 0.6B | Live-text engine | [FluidInference/nemotron-speech-streaming-en-0.6b-coreml](https://huggingface.co/FluidInference/nemotron-speech-streaming-en-0.6b-coreml) (Core ML conversion, 560 ms chunks) | [nvidia/nemotron-speech-streaming-en-0.6b](https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b) | [NVIDIA Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/) (version of 24 October 2025) |
+| Qwen3-ASR 0.6B (4-bit MLX) | Multilingual engine | [aufklarer/Qwen3-ASR-0.6B-MLX-4bit](https://huggingface.co/aufklarer/Qwen3-ASR-0.6B-MLX-4bit) (MLX 4-bit conversion) | [Qwen/Qwen3-ASR-0.6B](https://huggingface.co/Qwen/Qwen3-ASR-0.6B) | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+| Silero VAD | Trimming silence (Settings > Models, voice activity detection) | [FluidInference/silero-vad-coreml](https://huggingface.co/FluidInference/silero-vad-coreml) (Core ML conversion) | [snakers4/silero-vad](https://github.com/snakers4/silero-vad) | MIT |
 
-Notes:
+### Attribution
 
-- The Parakeet and Nemotron repository IDs come from FluidAudio 0.18.5 (`ModelNames.swift`); Talkey selects the 560 ms Nemotron chunk size. The Qwen3 ID is `Qwen3Engine.defaultModelId` in `Packages/TalkeyKit/Sources/TalkeyCore/Engines/Qwen3Engine.swift`.
-- CC-BY-4.0 requires attribution: Parakeet TDT 0.6B v3 is by NVIDIA, converted to Core ML by the FluidInference organization on Hugging Face. Changes were made (format conversion).
-- The NVIDIA Open Model License has its own conditions on use and redistribution. Talkey does not redistribute the model: the app downloads it from Hugging Face onto the user's Mac, and its use is governed by that license.
-- The converted repositories' cards match the upstream licenses. If an upstream license changes, update this file.
+- **Parakeet TDT 0.6B v3** by NVIDIA, licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Original model: [nvidia/parakeet-tdt-0.6b-v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3). Modified: converted to Core ML by FluidInference ([FluidInference/parakeet-tdt-0.6b-v3-coreml](https://huggingface.co/FluidInference/parakeet-tdt-0.6b-v3-coreml)). Provided as is, without warranties, as stated in section 5 of the license.
+- **Nemotron Speech Streaming EN 0.6B**: Licensed by NVIDIA Corporation under the NVIDIA Open Model License. Converted to Core ML by FluidInference ([FluidInference/nemotron-speech-streaming-en-0.6b-coreml](https://huggingface.co/FluidInference/nemotron-speech-streaming-en-0.6b-coreml)).
+- **Qwen3-ASR 0.6B** by the Qwen team, Alibaba Cloud, licensed under Apache-2.0. 4-bit MLX conversion by aufklarer ([aufklarer/Qwen3-ASR-0.6B-MLX-4bit](https://huggingface.co/aufklarer/Qwen3-ASR-0.6B-MLX-4bit)).
+- **Silero VAD** by the Silero Team, licensed under MIT. Converted to Core ML by FluidInference ([FluidInference/silero-vad-coreml](https://huggingface.co/FluidInference/silero-vad-coreml)).
+
+### Notes
+
+- Where the IDs come from: Parakeet, Nemotron and Silero VAD repository IDs are in FluidAudio 0.18.5 (`Sources/FluidAudio/ModelNames.swift`; Silero VAD is loaded by `VadManager`, which Talkey calls from `VoiceActivity.swift`). Talkey selects the 560 ms Nemotron chunk size. The Qwen3 ID is `Qwen3Engine.defaultModelId` in `Packages/TalkeyKit/Sources/TalkeyCore/Engines/Qwen3Engine.swift`.
+- Redistribution: CC-BY-4.0, the NVIDIA Open Model License (section 3.1) and MIT attach their notice requirements to sharing or distributing the model. Talkey's source and DMG contain no weights, so those requirements are not triggered today; the credits above are given anyway. If a future build bundles any model in the app or DMG, it must also ship a copy of that model's license, and for Nemotron a "Notice" text file containing: `Licensed by NVIDIA Corporation under the NVIDIA Open Model License`.
+- NVIDIA Open Model License conditions that still apply to anyone who runs the Nemotron model: rights end automatically if a user bypasses or weakens the model's built-in safety guardrails without a substitute, or brings patent or copyright litigation over the model. Talkey runs the converted model as published and does not alter it.
+- The Core ML conversion cards disagree with themselves: the FluidInference Parakeet and Nemotron pages carry the upstream license in their metadata (cc-by-4.0 and nvidia-open-model-license), but their written License sections say "Apache 2.0". A conversion cannot relicense the weights, so this file goes by the upstream NVIDIA licenses.
+- The `talkey-spike` command line tool (developer only, not part of the app) can also download Omnilingual ASR 300M for comparisons, through speech-swift 0.0.30: [aufklarer/Omnilingual-ASR-CTC-300M-MLX-4bit](https://huggingface.co/aufklarer/Omnilingual-ASR-CTC-300M-MLX-4bit), an MLX 4-bit conversion of [facebook/omniASR-CTC-300M](https://huggingface.co/facebook/omniASR-CTC-300M) by Meta, both Apache-2.0. If it becomes an app engine, add it to the table above and to `scripts/make-acknowledgements.py`.
+- If an upstream license changes, update this file and the model credits in `scripts/make-acknowledgements.py`, then regenerate `Acknowledgements.txt`.

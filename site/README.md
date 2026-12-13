@@ -1,7 +1,7 @@
 # talkey.cc
 
 The landing page, a static site served by a Cloudflare Worker (static assets) on talkey.cc.
-Design source: the Doop canvas "Talkey", frames "Landing v2 · On air" (desktop and mobile).
+Design source: the Doop canvas "Talkey", page "Landing v6 · Every script": frames "Landing v6 · Every script, desktop" (3icBweE7dI) and mobile (SRMXLrC1YP).
 
 Preview locally:
 

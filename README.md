@@ -1,6 +1,8 @@
 # Talkey
 
-Hold a key, talk, release, and clean text appears at the cursor in any Mac app. Fully on-device, using open speech models.
+[![CI](https://github.com/miteshsawant/talkey/actions/workflows/ci.yml/badge.svg)](https://github.com/miteshsawant/talkey/actions/workflows/ci.yml)
+
+Hold a key, talk, release, and clean text appears at the cursor in any Mac app. Fully on-device, using open speech models. Website: [talkey.cc](https://talkey.cc).
 
 > **Beta: 0.1.0-beta.1.** Talkey is in beta. Expect rough edges, and please [report issues](https://github.com/miteshsawant/talkey/issues). See [CHANGELOG.md](CHANGELOG.md).
 
@@ -93,7 +95,9 @@ Packages/TalkeyKit/     Swift package
   TalkeyCore            Engines behind one TranscriptionEngine protocol, audio capture, WER
   talkey-spike          CLI to compare engines and candidate models on files and the live mic
 docs/                   Notes, including the engine spike guide
-scripts/                DMG packaging, FLEURS test clips for the spike
+scripts/                DMG packaging, license acknowledgements, FLEURS test clips for the spike
+site/                   talkey.cc landing page (static, not part of the app build)
+design/                 App icon source files
 ```
 
 To compare engines on your own voice, or candidate models for Indian languages, see [docs/engine-spike.md](docs/engine-spike.md).
@@ -115,6 +119,10 @@ This builds a signed Release app and writes `build/Talkey-<version>-beta.<build>
 ### Notarizing
 
 With a paid Developer ID, set `DEVELOPMENT_TEAM` to that team, create a notary profile with `xcrun notarytool store-credentials talkey-notary`, and run `NOTARY_PROFILE=talkey-notary scripts/make-dmg.sh`. The script then notarizes and staples the DMG.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and look for issues labelled `good first issue`. Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md). To report a security problem privately, see [SECURITY.md](SECURITY.md).
 
 ## License
 
