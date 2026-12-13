@@ -2,6 +2,10 @@
 
 Talkey is in beta. Versions stay on 0.x until the first stable release.
 
+## Unreleased
+
+- Settings > About credits Silero VAD in the bundled licenses.
+
 ## 0.1.0-beta.1 (build 1)
 
 First beta, for personal use.
