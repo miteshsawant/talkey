@@ -11,3 +11,4 @@ spike-results/
 # Personal signing settings (Team ID)
 App/Config/Local.xcconfig
 build/
+.claude/
