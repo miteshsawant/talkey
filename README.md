@@ -1,15 +1,28 @@
 # Talkey
 
+![Talkey: hold a key, talk, let go. The recording overlay showing your words as you speak.](docs/screenshots/hero.png)
+
 [![CI](https://github.com/miteshsawant/talkey/actions/workflows/ci.yml/badge.svg)](https://github.com/miteshsawant/talkey/actions/workflows/ci.yml)
 
 Hold a key, talk, release, and clean text appears at the cursor in any Mac app. Fully on-device, using open speech models. Website: [talkey.cc](https://talkey.cc).
 
 > **Beta: 0.1.0-beta.1.** Talkey is in beta. Expect rough edges, and please [report issues](https://github.com/miteshsawant/talkey/issues). See [CHANGELOG.md](CHANGELOG.md).
 
-## Screenshots
+## How it works
 
-![Recording overlay](docs/screenshots/overlay.png)
-![Settings window](docs/screenshots/settings.png)
+![Hold the dictation key, talk, let go, and the text is typed at your cursor.](docs/screenshots/how-it-works.png)
+
+## The overlay
+
+![The recording overlay in each state: live words, listening, transcribing, polishing and inserted.](docs/screenshots/overlay.png)
+
+## Menu bar
+
+![The menu bar popup with recent dictations and quick settings for model, microphone, AI cleanup and pause.](docs/screenshots/menu-bar.png)
+
+## Settings
+
+![The Settings window, General pane: dictation key, behavior, double-tap to lock, cancel key and audio options.](docs/screenshots/settings.png)
 
 ## Features
 
